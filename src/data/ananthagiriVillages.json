@@ -1,0 +1,1602 @@
+[
+  {
+    "slNo": 1,
+    "name": "Addategela",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 2,
+    "name": "Ananthagiri",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 3,
+    "name": "Baliaguda @ Cheedivalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 4,
+    "name": "Baliyaguda",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 5,
+    "name": "Ballagaruvu",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 6,
+    "name": "Ballamamidi",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 7,
+    "name": "Bandakonda",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 8,
+    "name": "Bandavalasa",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 9,
+    "name": "Bangarampeta",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 10,
+    "name": "Banjoda",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 11,
+    "name": "Bediliguda",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 12,
+    "name": "Bembi",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 13,
+    "name": "Bhagamarivalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 14,
+    "name": "Bhalluguda",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 15,
+    "name": "Bheemavaram",
+    "gramPanchayat": "Gummakota"
+  },
+  {
+    "slNo": 16,
+    "name": "Bheesupuram",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 17,
+    "name": "Billakamba",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 18,
+    "name": "Billakota",
+    "gramPanchayat": "Gummakota"
+  },
+  {
+    "slNo": 19,
+    "name": "Bithragadda",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 20,
+    "name": "Bodaguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 21,
+    "name": "Boddaputtu",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 22,
+    "name": "Bonduguda",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 23,
+    "name": "Bondyaguda",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 24,
+    "name": "Bongija",
+    "gramPanchayat": "Narasimharajupuram"
+  },
+  {
+    "slNo": 25,
+    "name": "Bongija",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 26,
+    "name": "Bonuru",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 27,
+    "name": "Boodi",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 28,
+    "name": "Boraborivalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 29,
+    "name": "Boringuvalasa",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 30,
+    "name": "Borra",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 31,
+    "name": "Borrapalem",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 32,
+    "name": "Buddigaruvu",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 33,
+    "name": "Buliyaguda @ Buruju",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 34,
+    "name": "Buruga",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 35,
+    "name": "Burugulapadu",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 36,
+    "name": "Busipadu",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 37,
+    "name": "Chappadi",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 38,
+    "name": "Chatakamba",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 39,
+    "name": "Cheedigaruvu",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 40,
+    "name": "Cheedimetta",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 41,
+    "name": "Cheedivalasa",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 42,
+    "name": "Cheedivalasa",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 43,
+    "name": "Cheedivalasa",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 44,
+    "name": "Cheedivalasa",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 45,
+    "name": "Cheedivalasa",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 46,
+    "name": "Cherukubidda",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 47,
+    "name": "Cherukumadata",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 48,
+    "name": "Chilakalagedda",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 49,
+    "name": "Chimiti",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 50,
+    "name": "China Konela",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 51,
+    "name": "China Rabha",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 52,
+    "name": "Chinaburuga",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 53,
+    "name": "Chindugulapadu",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 54,
+    "name": "Chintalapalem",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 55,
+    "name": "Chintapaka",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 56,
+    "name": "Chippapalle",
+    "gramPanchayat": "Gummakota"
+  },
+  {
+    "slNo": 57,
+    "name": "Chitrallapalem",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 58,
+    "name": "Chittampadu",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 59,
+    "name": "Chittamvalasa",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 60,
+    "name": "Chittamvalasa",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 61,
+    "name": "Dabbalapadu",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 62,
+    "name": "Dabbalapadu",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 63,
+    "name": "Dabbalapalem",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 64,
+    "name": "Dalimputtu",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 65,
+    "name": "Damsalavalasa",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 66,
+    "name": "Damsarai",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 67,
+    "name": "Damuku",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 68,
+    "name": "Damukurai",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 69,
+    "name": "Dandabadu",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 70,
+    "name": "Dayarti",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 71,
+    "name": "Dekkapuram",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 72,
+    "name": "Dhanukota",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 73,
+    "name": "Dibbapalem",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 74,
+    "name": "Diguva Kambavalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 75,
+    "name": "Diguvamallelu",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 76,
+    "name": "Diguvasobha",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 77,
+    "name": "Diguvasonabha",
+    "gramPanchayat": "Pynampadu"
+  },
+  {
+    "slNo": 78,
+    "name": "Dimbrivanivandlavada",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 79,
+    "name": "Donkaiputtu",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 80,
+    "name": "Donumuru",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 81,
+    "name": "Doraguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 82,
+    "name": "Dumbrivalasa",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 83,
+    "name": "Eetamanuvalasa",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 84,
+    "name": "Eguvamallelu",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 85,
+    "name": "Eguvamamidi",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 86,
+    "name": "Eguvasobha",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 87,
+    "name": "Gaddibanda",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 88,
+    "name": "Gaddibanda",
+    "gramPanchayat": "Pedakota, Pinakota"
+  },
+  {
+    "slNo": 89,
+    "name": "Gadiguda",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 90,
+    "name": "Gadilalova",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 91,
+    "name": "Gangavaram",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 92,
+    "name": "Gangavaram",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 93,
+    "name": "Gangudivalasa",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 94,
+    "name": "Garugubilli",
+    "gramPanchayat": "Garugubilli"
+  },
+  {
+    "slNo": 95,
+    "name": "Gatuguda",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 96,
+    "name": "Gazzellagaruvu",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 97,
+    "name": "Getuvalasa",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 98,
+    "name": "Godugumamidipalem",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 99,
+    "name": "Gommangipadu",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 100,
+    "name": "Gondiguda",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 101,
+    "name": "Goppulapalem",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 102,
+    "name": "Gorregommu",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 103,
+    "name": "Gottipadu",
+    "gramPanchayat": "Gummakota"
+  },
+  {
+    "slNo": 104,
+    "name": "Gudem",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 105,
+    "name": "Gujjali",
+    "gramPanchayat": "Gummakota"
+  },
+  {
+    "slNo": 106,
+    "name": "Gulamalapalle",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 107,
+    "name": "Gumma",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 108,
+    "name": "Gummanti",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 109,
+    "name": "Gummanti",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 110,
+    "name": "Gummidipadu",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 111,
+    "name": "Gurajala",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 112,
+    "name": "Gurilova",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 113,
+    "name": "Heetaguda",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 114,
+    "name": "Jakariguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 115,
+    "name": "Jalada",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 116,
+    "name": "Jampaputtu",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 117,
+    "name": "Jamuguda",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 118,
+    "name": "Jeelugulapadu",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 119,
+    "name": "Jeenapadu",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 120,
+    "name": "Jeerugedda",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 121,
+    "name": "Jorlaguda",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 122,
+    "name": "Kadarevu",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 123,
+    "name": "Kagulagaruvu",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 124,
+    "name": "Kakarapadu",
+    "gramPanchayat": "Pynampadu"
+  },
+  {
+    "slNo": 125,
+    "name": "Kamalapuram",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 126,
+    "name": "Kambavalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 127,
+    "name": "Kambavalasa",
+    "gramPanchayat": "Not available"
+  },
+  {
+    "slNo": 128,
+    "name": "Kannamgaruvu",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 129,
+    "name": "Kantipuram",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 130,
+    "name": "Kapativalasa",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 131,
+    "name": "Karaiguda",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 132,
+    "name": "Karaiguda",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 133,
+    "name": "Karakavalasa",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 134,
+    "name": "Karakavalasa",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 135,
+    "name": "Karakavalasa",
+    "gramPanchayat": "Not available"
+  },
+  {
+    "slNo": 136,
+    "name": "Karivesu",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 137,
+    "name": "Karriguda",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 138,
+    "name": "Kasipatnam",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 139,
+    "name": "Katika",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 140,
+    "name": "Katimanuvalasa",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 141,
+    "name": "Katturu",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 142,
+    "name": "Kavaliguda",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 143,
+    "name": "Kittalingi",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 144,
+    "name": "Kittayyatota",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 145,
+    "name": "Kivarla",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 146,
+    "name": "Kodamaguda",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 147,
+    "name": "Kondavenkatapuram",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 148,
+    "name": "Kondemkota",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 149,
+    "name": "Kondiba",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 150,
+    "name": "Kontysimidi",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 151,
+    "name": "Kosamamidi",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 152,
+    "name": "Kotaparti",
+    "gramPanchayat": "Narasimharajupuram"
+  },
+  {
+    "slNo": 153,
+    "name": "Kotaparti",
+    "gramPanchayat": "Not available"
+  },
+  {
+    "slNo": 154,
+    "name": "Kotapartivalasa",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 155,
+    "name": "Kotharevallapalem",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 156,
+    "name": "Kothavalasa",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 157,
+    "name": "Kothavalasa",
+    "gramPanchayat": "Pedabidda, Yeguvasoba"
+  },
+  {
+    "slNo": 158,
+    "name": "Kottamguda",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 159,
+    "name": "Kottavalasa",
+    "gramPanchayat": "Bheemapolu"
+  },
+  {
+    "slNo": 160,
+    "name": "Kottavalasa",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 161,
+    "name": "Kottavalasa @ Verumulapuram",
+    "gramPanchayat": "Kivarla, Tokuru"
+  },
+  {
+    "slNo": 162,
+    "name": "Kotturu",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 163,
+    "name": "Kotyaguda",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 164,
+    "name": "Krishnapuram",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 165,
+    "name": "Kudiya",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 166,
+    "name": "Kumburti",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 167,
+    "name": "Kummarivalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 168,
+    "name": "Kunapuram",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 169,
+    "name": "Lanjilaguda",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 170,
+    "name": "Laxmipuram",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 171,
+    "name": "Laxmipuram",
+    "gramPanchayat": "Not available"
+  },
+  {
+    "slNo": 172,
+    "name": "Liddangi",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 173,
+    "name": "Limbaguda @ Nimmada",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 174,
+    "name": "Lungaparti",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 175,
+    "name": "Maddigaruvu",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 176,
+    "name": "Maddipadu",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 177,
+    "name": "Madrebu",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 178,
+    "name": "Makanapalle",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 179,
+    "name": "Malingavalasa",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 180,
+    "name": "Malipadu",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 181,
+    "name": "Mallampeta",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 182,
+    "name": "Mandaparti",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 183,
+    "name": "Mandruvalasa",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 184,
+    "name": "Mangagumma",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 185,
+    "name": "Mardaguda",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 186,
+    "name": "Marrimanuvalasa",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 187,
+    "name": "Marrivalasa @ Manuvalasa",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 188,
+    "name": "Medaparti",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 189,
+    "name": "Mettavalasa",
+    "gramPanchayat": "Gummakota"
+  },
+  {
+    "slNo": 190,
+    "name": "Mettavalasa",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 191,
+    "name": "Mirithidungada",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 192,
+    "name": "Mondijanguda",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 193,
+    "name": "Moolapatnam",
+    "gramPanchayat": "Pynampadu"
+  },
+  {
+    "slNo": 194,
+    "name": "Mulyaguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 195,
+    "name": "Muvvamvalasa",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 196,
+    "name": "Nadimivalasa",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 197,
+    "name": "Nakkalamamidi",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 198,
+    "name": "Nandanapuram",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 199,
+    "name": "Nandigummi",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 200,
+    "name": "Nandiguni",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 201,
+    "name": "Nandikota",
+    "gramPanchayat": "Bheemapolu"
+  },
+  {
+    "slNo": 202,
+    "name": "Nandulavalasa",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 203,
+    "name": "Nelapalem",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 204,
+    "name": "Nerellavalasa",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 205,
+    "name": "Nimmalapadu",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 206,
+    "name": "Nimmavuta",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 207,
+    "name": "Ninnimamidi",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 208,
+    "name": "Nisaniguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 209,
+    "name": "Nunemamid",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 210,
+    "name": "Onikannela",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 211,
+    "name": "Onukonda",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 212,
+    "name": "Palabandavalasa",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 213,
+    "name": "Pallamvanivalasa",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 214,
+    "name": "Panasamanuvalasa",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 215,
+    "name": "Pandirimamidi",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 216,
+    "name": "Pandirimamidi",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 217,
+    "name": "Pandirimamidivalasa",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 218,
+    "name": "Patakota",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 219,
+    "name": "Patipalle",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 220,
+    "name": "Patti",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 221,
+    "name": "Peda Buruga-I",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 222,
+    "name": "Peda Rabha",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 223,
+    "name": "Pedabayalu",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 224,
+    "name": "Pedabayalu",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 225,
+    "name": "Pedabidda",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 226,
+    "name": "Pedaburugu II",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 227,
+    "name": "Pedagangavaram",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 228,
+    "name": "Pedakonela",
+    "gramPanchayat": "Narasimharajupuram"
+  },
+  {
+    "slNo": 229,
+    "name": "Pedakota",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 230,
+    "name": "Pedduru",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 231,
+    "name": "Pedduru",
+    "gramPanchayat": "Narasimharajupuram"
+  },
+  {
+    "slNo": 232,
+    "name": "Pempuduvalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 233,
+    "name": "Penamarti",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 234,
+    "name": "Pinakota",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 235,
+    "name": "Poderti",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 236,
+    "name": "Pooluguda",
+    "gramPanchayat": "Borra"
+  },
+  {
+    "slNo": 237,
+    "name": "Pooluguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 238,
+    "name": "Pooluguda",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 239,
+    "name": "Porlu",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 240,
+    "name": "Porlubanda",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 241,
+    "name": "Pulusumamidi",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 242,
+    "name": "Purulabanda",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 243,
+    "name": "Putikaputtu",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 244,
+    "name": "Pynampadu",
+    "gramPanchayat": "Pynampadu"
+  },
+  {
+    "slNo": 245,
+    "name": "R.T.Puram",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 246,
+    "name": "Rachakilam",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 247,
+    "name": "Rajupaka",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 248,
+    "name": "Rallagaruvu",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 249,
+    "name": "Rampalle",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 250,
+    "name": "Ranjaliguda @ Ranginiguda",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 251,
+    "name": "Rayavalasa",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 252,
+    "name": "Rayipadu",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 253,
+    "name": "Regam",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 254,
+    "name": "Regapunayagiri",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 255,
+    "name": "Regulapalem",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 256,
+    "name": "Revallapalem",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 257,
+    "name": "Sada",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 258,
+    "name": "Samareddipalem",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 259,
+    "name": "Sankuparti",
+    "gramPanchayat": "Gummakota"
+  },
+  {
+    "slNo": 260,
+    "name": "Saraiguda",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 261,
+    "name": "Saravani Palem",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 262,
+    "name": "Sariapalle",
+    "gramPanchayat": "Bheemapolu"
+  },
+  {
+    "slNo": 263,
+    "name": "Sariya",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 264,
+    "name": "Seesaguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 265,
+    "name": "Seesamanda",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 266,
+    "name": "Seetampeta",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 267,
+    "name": "Singarbha",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 268,
+    "name": "Singavaram",
+    "gramPanchayat": "Garugubilli"
+  },
+  {
+    "slNo": 269,
+    "name": "Sivalingapuram",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 270,
+    "name": "Solabongu",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 271,
+    "name": "Sorasapodaru",
+    "gramPanchayat": "Yeguvasoba"
+  },
+  {
+    "slNo": 272,
+    "name": "Sottadivalasa",
+    "gramPanchayat": "Rampalle"
+  },
+  {
+    "slNo": 273,
+    "name": "Sukuduputtu",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 274,
+    "name": "Tadiguda",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 275,
+    "name": "Talaripadu",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 276,
+    "name": "Talaripadu",
+    "gramPanchayat": "Not available"
+  },
+  {
+    "slNo": 277,
+    "name": "Tamuta",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 278,
+    "name": "Tangellabanda",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 279,
+    "name": "Tankota",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 280,
+    "name": "Taragam",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 281,
+    "name": "Tattapudi",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 282,
+    "name": "Tattavalasa",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 283,
+    "name": "Teegalamada",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 284,
+    "name": "Tekkapuram",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 285,
+    "name": "Tenkalavalasa",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 286,
+    "name": "Tenkariguda",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 287,
+    "name": "Tenkubudda",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 288,
+    "name": "Tenteliguda",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 289,
+    "name": "Tenuputtu",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 290,
+    "name": "Tokavalasa",
+    "gramPanchayat": "Kondiba"
+  },
+  {
+    "slNo": 291,
+    "name": "Tokuru",
+    "gramPanchayat": "Tokuru"
+  },
+  {
+    "slNo": 292,
+    "name": "Totavalasa",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 293,
+    "name": "Totavalasa",
+    "gramPanchayat": "Kasipatnam"
+  },
+  {
+    "slNo": 294,
+    "name": "Tumbarti",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 295,
+    "name": "Tummanuvalasa",
+    "gramPanchayat": "Kotturu"
+  },
+  {
+    "slNo": 296,
+    "name": "Tunisebu",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 297,
+    "name": "Valasala Garuvu",
+    "gramPanchayat": "Jeenabadu"
+  },
+  {
+    "slNo": 298,
+    "name": "Valasi",
+    "gramPanchayat": "Valasi"
+  },
+  {
+    "slNo": 299,
+    "name": "Vandavalova",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 300,
+    "name": "Vanjalavalasa",
+    "gramPanchayat": "Gumma"
+  },
+  {
+    "slNo": 301,
+    "name": "Vantarbha",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 302,
+    "name": "Vanthalamamidi",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 303,
+    "name": "Vanthanagaruvu",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 304,
+    "name": "Vantinivanipalem",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 305,
+    "name": "Varakavadu",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 306,
+    "name": "Vatalamamidi",
+    "gramPanchayat": "Kunapuram"
+  },
+  {
+    "slNo": 307,
+    "name": "Vegupadu",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 308,
+    "name": "Velagalapadu",
+    "gramPanchayat": "Pinakota"
+  },
+  {
+    "slNo": 309,
+    "name": "Velagalapadu",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 310,
+    "name": "Velamamidi",
+    "gramPanchayat": "Pedakota"
+  },
+  {
+    "slNo": 311,
+    "name": "Vengada",
+    "gramPanchayat": "Vengada"
+  },
+  {
+    "slNo": 312,
+    "name": "Venkayyapalem",
+    "gramPanchayat": "Chilakalagedda"
+  },
+  {
+    "slNo": 313,
+    "name": "Voobalu",
+    "gramPanchayat": "Kivarla"
+  },
+  {
+    "slNo": 314,
+    "name": "Vootagedda",
+    "gramPanchayat": "Garugubilli"
+  },
+  {
+    "slNo": 315,
+    "name": "Vootamamidi",
+    "gramPanchayat": "Pedabidda"
+  },
+  {
+    "slNo": 316,
+    "name": "Vulagumma",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 317,
+    "name": "Y.S.R.Puram",
+    "gramPanchayat": "Narasimharajupuram"
+  },
+  {
+    "slNo": 318,
+    "name": "Yerraguppa",
+    "gramPanchayat": "Ananthagiri"
+  },
+  {
+    "slNo": 319,
+    "name": "Yerrametta",
+    "gramPanchayat": "Lungaparti"
+  },
+  {
+    "slNo": 320,
+    "name": "Zendagaruvu",
+    "gramPanchayat": "Valasi"
+  }
+]

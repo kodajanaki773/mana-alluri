@@ -1,0 +1,852 @@
+[
+  {
+    "slNo": 1,
+    "name": "Adaru",
+    "villageCode": "584099"
+  },
+  {
+    "slNo": 2,
+    "name": "Addumanda",
+    "villageCode": "583973"
+  },
+  {
+    "slNo": 3,
+    "name": "Amalaguda",
+    "villageCode": "584002"
+  },
+  {
+    "slNo": 4,
+    "name": "Antiparthi",
+    "villageCode": "583966"
+  },
+  {
+    "slNo": 5,
+    "name": "Bairuguda",
+    "villageCode": "584100"
+  },
+  {
+    "slNo": 6,
+    "name": "Baliyaguda",
+    "villageCode": "584086"
+  },
+  {
+    "slNo": 7,
+    "name": "Baliyaguda",
+    "villageCode": "583979"
+  },
+  {
+    "slNo": 8,
+    "name": "Bamsuguda",
+    "villageCode": "584037"
+  },
+  {
+    "slNo": 9,
+    "name": "Bandapanuvalasa",
+    "villageCode": "584032"
+  },
+  {
+    "slNo": 10,
+    "name": "Baski",
+    "villageCode": "584042"
+  },
+  {
+    "slNo": 11,
+    "name": "Battivalasa",
+    "villageCode": "584007"
+  },
+  {
+    "slNo": 12,
+    "name": "Beddaguda",
+    "villageCode": "584089"
+  },
+  {
+    "slNo": 13,
+    "name": "Beddaguda",
+    "villageCode": "584095"
+  },
+  {
+    "slNo": 14,
+    "name": "Bishnuguda",
+    "villageCode": "584012"
+  },
+  {
+    "slNo": 15,
+    "name": "Boduguda",
+    "villageCode": "584061"
+  },
+  {
+    "slNo": 16,
+    "name": "Bondaguda",
+    "villageCode": "584051"
+  },
+  {
+    "slNo": 17,
+    "name": "Bondam",
+    "villageCode": "584082"
+  },
+  {
+    "slNo": 18,
+    "name": "Bonduguda",
+    "villageCode": "584041"
+  },
+  {
+    "slNo": 19,
+    "name": "Bonduguda",
+    "villageCode": "583978"
+  },
+  {
+    "slNo": 20,
+    "name": "Borrachinta",
+    "villageCode": "583953"
+  },
+  {
+    "slNo": 21,
+    "name": "Borrakaluvalasa",
+    "villageCode": "583983"
+  },
+  {
+    "slNo": 22,
+    "name": "Borriguda",
+    "villageCode": "584009"
+  },
+  {
+    "slNo": 23,
+    "name": "Bosubeda",
+    "villageCode": "584060"
+  },
+  {
+    "slNo": 24,
+    "name": "Boyiguda",
+    "villageCode": "584085"
+  },
+  {
+    "slNo": 25,
+    "name": "Chandrapoda",
+    "villageCode": "583962"
+  },
+  {
+    "slNo": 26,
+    "name": "Cheedivalasa",
+    "villageCode": "583940"
+  },
+  {
+    "slNo": 27,
+    "name": "Chellubadi",
+    "villageCode": "583949"
+  },
+  {
+    "slNo": 28,
+    "name": "Chendrapodaru",
+    "villageCode": "583952"
+  },
+  {
+    "slNo": 29,
+    "name": "Chinagangagudi",
+    "villageCode": "584075"
+  },
+  {
+    "slNo": 30,
+    "name": "Chinalabudu",
+    "villageCode": "583937"
+  },
+  {
+    "slNo": 31,
+    "name": "Chittamgondi",
+    "villageCode": "583938"
+  },
+  {
+    "slNo": 32,
+    "name": "Chompi",
+    "villageCode": "584028"
+  },
+  {
+    "slNo": 33,
+    "name": "Dabuguda",
+    "villageCode": "583941"
+  },
+  {
+    "slNo": 34,
+    "name": "Daburangini",
+    "villageCode": "584067"
+  },
+  {
+    "slNo": 35,
+    "name": "Dalapatiguda",
+    "villageCode": "584059"
+  },
+  {
+    "slNo": 36,
+    "name": "Danasalavalasa",
+    "villageCode": "584102"
+  },
+  {
+    "slNo": 37,
+    "name": "Danirangini",
+    "villageCode": "584057"
+  },
+  {
+    "slNo": 38,
+    "name": "Dappuguda",
+    "villageCode": "583995"
+  },
+  {
+    "slNo": 39,
+    "name": "Davadaguda",
+    "villageCode": "583959"
+  },
+  {
+    "slNo": 40,
+    "name": "Dellipadu",
+    "villageCode": "583958"
+  },
+  {
+    "slNo": 41,
+    "name": "Devarapalle",
+    "villageCode": "584040"
+  },
+  {
+    "slNo": 42,
+    "name": "Dingriputtu",
+    "villageCode": "584054"
+  },
+  {
+    "slNo": 43,
+    "name": "Dolliguda",
+    "villageCode": "584023"
+  },
+  {
+    "slNo": 44,
+    "name": "Domalajoru",
+    "villageCode": "583943"
+  },
+  {
+    "slNo": 45,
+    "name": "Doraguda",
+    "villageCode": "584045"
+  },
+  {
+    "slNo": 46,
+    "name": "Duddikonda",
+    "villageCode": "583970"
+  },
+  {
+    "slNo": 47,
+    "name": "Dumbriguda",
+    "villageCode": "583961"
+  },
+  {
+    "slNo": 48,
+    "name": "Dungiyaputtu",
+    "villageCode": "584039"
+  },
+  {
+    "slNo": 49,
+    "name": "Gadyaguda",
+    "villageCode": "584062"
+  },
+  {
+    "slNo": 50,
+    "name": "Gandametta",
+    "villageCode": "584074"
+  },
+  {
+    "slNo": 51,
+    "name": "Gangasanivalasa",
+    "villageCode": "583969"
+  },
+  {
+    "slNo": 52,
+    "name": "Ganjayavalasa",
+    "villageCode": "584017"
+  },
+  {
+    "slNo": 53,
+    "name": "Gannela",
+    "villageCode": "583997"
+  },
+  {
+    "slNo": 54,
+    "name": "Garudaguda",
+    "villageCode": "584013"
+  },
+  {
+    "slNo": 55,
+    "name": "Gatapadu",
+    "villageCode": "583957"
+  },
+  {
+    "slNo": 56,
+    "name": "Gattanaguda",
+    "villageCode": "584052"
+  },
+  {
+    "slNo": 57,
+    "name": "Gattaraguda",
+    "villageCode": "584079"
+  },
+  {
+    "slNo": 58,
+    "name": "Gatuguda",
+    "villageCode": "584015"
+  },
+  {
+    "slNo": 59,
+    "name": "Girliguda",
+    "villageCode": "584036"
+  },
+  {
+    "slNo": 60,
+    "name": "Gojara",
+    "villageCode": "584091"
+  },
+  {
+    "slNo": 61,
+    "name": "Gondiguda",
+    "villageCode": "583996"
+  },
+  {
+    "slNo": 62,
+    "name": "Gugguda",
+    "villageCode": "584044"
+  },
+  {
+    "slNo": 63,
+    "name": "Hattaguda",
+    "villageCode": "584065"
+  },
+  {
+    "slNo": 64,
+    "name": "Iragai",
+    "villageCode": "583976"
+  },
+  {
+    "slNo": 65,
+    "name": "Jaginivalasa",
+    "villageCode": "584035"
+  },
+  {
+    "slNo": 66,
+    "name": "Janamguda",
+    "villageCode": "584070"
+  },
+  {
+    "slNo": 67,
+    "name": "Janamguda",
+    "villageCode": "583984"
+  },
+  {
+    "slNo": 68,
+    "name": "Jarimanuguda",
+    "villageCode": "583955"
+  },
+  {
+    "slNo": 69,
+    "name": "Jarlangi",
+    "villageCode": "583954"
+  },
+  {
+    "slNo": 70,
+    "name": "Kaguvalasa",
+    "villageCode": "583991"
+  },
+  {
+    "slNo": 71,
+    "name": "Kaguvalasa",
+    "villageCode": "583971"
+  },
+  {
+    "slNo": 72,
+    "name": "Kajjuruguda",
+    "villageCode": "583948"
+  },
+  {
+    "slNo": 73,
+    "name": "Kamalabanda",
+    "villageCode": "583945"
+  },
+  {
+    "slNo": 74,
+    "name": "Kamalatota",
+    "villageCode": "583993"
+  },
+  {
+    "slNo": 75,
+    "name": "Kandulaguddi",
+    "villageCode": "583989"
+  },
+  {
+    "slNo": 76,
+    "name": "Kantabamsuguda (CT)",
+    "villageCode": "584103"
+  },
+  {
+    "slNo": 77,
+    "name": "Kappalagondi",
+    "villageCode": "584050"
+  },
+  {
+    "slNo": 78,
+    "name": "Karakavalasa",
+    "villageCode": "584092"
+  },
+  {
+    "slNo": 79,
+    "name": "Kentubade",
+    "villageCode": "583947"
+  },
+  {
+    "slNo": 80,
+    "name": "Kikkatiguda",
+    "villageCode": "583964"
+  },
+  {
+    "slNo": 81,
+    "name": "Kinnamguda",
+    "villageCode": "584066"
+  },
+  {
+    "slNo": 82,
+    "name": "Kodipunjuvalasa",
+    "villageCode": "584030"
+  },
+  {
+    "slNo": 83,
+    "name": "Koliyaguda",
+    "villageCode": "584088"
+  },
+  {
+    "slNo": 84,
+    "name": "Korraguda",
+    "villageCode": "584055"
+  },
+  {
+    "slNo": 85,
+    "name": "Korraguda",
+    "villageCode": "584068"
+  },
+  {
+    "slNo": 86,
+    "name": "Korraguda",
+    "villageCode": "584077"
+  },
+  {
+    "slNo": 87,
+    "name": "Kosiguda",
+    "villageCode": "584000"
+  },
+  {
+    "slNo": 88,
+    "name": "Kothaballuguda",
+    "villageCode": "584063"
+  },
+  {
+    "slNo": 89,
+    "name": "Kothavalasa",
+    "villageCode": "584081"
+  },
+  {
+    "slNo": 90,
+    "name": "Kottavalasa",
+    "villageCode": "584027"
+  },
+  {
+    "slNo": 91,
+    "name": "Kottavalasa",
+    "villageCode": "584003"
+  },
+  {
+    "slNo": 92,
+    "name": "Kundiguda",
+    "villageCode": "583960"
+  },
+  {
+    "slNo": 93,
+    "name": "Kuruseela",
+    "villageCode": "584094"
+  },
+  {
+    "slNo": 94,
+    "name": "Kusumguda",
+    "villageCode": "584048"
+  },
+  {
+    "slNo": 95,
+    "name": "Lamtampadu",
+    "villageCode": "584034"
+  },
+  {
+    "slNo": 96,
+    "name": "Landiguda",
+    "villageCode": "583963"
+  },
+  {
+    "slNo": 97,
+    "name": "Leddangi",
+    "villageCode": "584097"
+  },
+  {
+    "slNo": 98,
+    "name": "Lembaguda",
+    "villageCode": "584010"
+  },
+  {
+    "slNo": 99,
+    "name": "Limbaguda",
+    "villageCode": "584069"
+  },
+  {
+    "slNo": 100,
+    "name": "Littiguda",
+    "villageCode": "584020"
+  },
+  {
+    "slNo": 101,
+    "name": "Lotheru",
+    "villageCode": "583985"
+  },
+  {
+    "slNo": 102,
+    "name": "Madaguda",
+    "villageCode": "584058"
+  },
+  {
+    "slNo": 103,
+    "name": "Madala",
+    "villageCode": "584006"
+  },
+  {
+    "slNo": 104,
+    "name": "Majjivalasa",
+    "villageCode": "584090"
+  },
+  {
+    "slNo": 105,
+    "name": "Mala Singaram",
+    "villageCode": "583935"
+  },
+  {
+    "slNo": 106,
+    "name": "Manjuguda",
+    "villageCode": "584046"
+  },
+  {
+    "slNo": 107,
+    "name": "Mettapadu",
+    "villageCode": "583950"
+  },
+  {
+    "slNo": 108,
+    "name": "Mettapadu",
+    "villageCode": "583951"
+  },
+  {
+    "slNo": 109,
+    "name": "Morriguda",
+    "villageCode": "583974"
+  },
+  {
+    "slNo": 110,
+    "name": "Mulyagalugu",
+    "villageCode": "584016"
+  },
+  {
+    "slNo": 111,
+    "name": "Musiriguda",
+    "villageCode": "583972"
+  },
+  {
+    "slNo": 112,
+    "name": "Musriguda",
+    "villageCode": "584008"
+  },
+  {
+    "slNo": 113,
+    "name": "Nanda",
+    "villageCode": "583977"
+  },
+  {
+    "slNo": 114,
+    "name": "Nandiguda",
+    "villageCode": "584053"
+  },
+  {
+    "slNo": 115,
+    "name": "Ninnimamidivalasa",
+    "villageCode": "584080"
+  },
+  {
+    "slNo": 116,
+    "name": "Novvaguda",
+    "villageCode": "584011"
+  },
+  {
+    "slNo": 117,
+    "name": "Padmapuram",
+    "villageCode": "584024"
+  },
+  {
+    "slNo": 118,
+    "name": "Pakanaguda",
+    "villageCode": "584056"
+  },
+  {
+    "slNo": 119,
+    "name": "Panirangini",
+    "villageCode": "584019"
+  },
+  {
+    "slNo": 120,
+    "name": "Pappuduvalasa",
+    "villageCode": "584026"
+  },
+  {
+    "slNo": 121,
+    "name": "Pathaballuguda",
+    "villageCode": "584064"
+  },
+  {
+    "slNo": 122,
+    "name": "Peda Labudu",
+    "villageCode": "584018"
+  },
+  {
+    "slNo": 123,
+    "name": "Peda Valasa",
+    "villageCode": "583968"
+  },
+  {
+    "slNo": 124,
+    "name": "Pedagangagudi",
+    "villageCode": "584076"
+  },
+  {
+    "slNo": 125,
+    "name": "Pedagaruvu",
+    "villageCode": "583956"
+  },
+  {
+    "slNo": 126,
+    "name": "Pedageddavalasa",
+    "villageCode": "584101"
+  },
+  {
+    "slNo": 127,
+    "name": "Piribanda",
+    "villageCode": "584071"
+  },
+  {
+    "slNo": 128,
+    "name": "Piripodaru",
+    "villageCode": "584038"
+  },
+  {
+    "slNo": 129,
+    "name": "Pitraguda",
+    "villageCode": "584047"
+  },
+  {
+    "slNo": 130,
+    "name": "Pittamarriguda",
+    "villageCode": "584014"
+  },
+  {
+    "slNo": 131,
+    "name": "Polamguda",
+    "villageCode": "583999"
+  },
+  {
+    "slNo": 132,
+    "name": "Polliguda",
+    "villageCode": "583988"
+  },
+  {
+    "slNo": 133,
+    "name": "Pooluguda",
+    "villageCode": "583975"
+  },
+  {
+    "slNo": 134,
+    "name": "Pottangipadu",
+    "villageCode": "584005"
+  },
+  {
+    "slNo": 135,
+    "name": "Pujaribanda",
+    "villageCode": "583992"
+  },
+  {
+    "slNo": 136,
+    "name": "Raktakandi",
+    "villageCode": "583942"
+  },
+  {
+    "slNo": 137,
+    "name": "Ramakrishnanagar",
+    "villageCode": "584001"
+  },
+  {
+    "slNo": 138,
+    "name": "Rampuduvalasa",
+    "villageCode": "584083"
+  },
+  {
+    "slNo": 139,
+    "name": "Ranajilleda",
+    "villageCode": "583934"
+  },
+  {
+    "slNo": 140,
+    "name": "Ranginiguda",
+    "villageCode": "584084"
+  },
+  {
+    "slNo": 141,
+    "name": "Ravvalaguda",
+    "villageCode": "584021"
+  },
+  {
+    "slNo": 142,
+    "name": "Rega",
+    "villageCode": "584087"
+  },
+  {
+    "slNo": 143,
+    "name": "Sabaka",
+    "villageCode": "583946"
+  },
+  {
+    "slNo": 144,
+    "name": "Sarabhaguda",
+    "villageCode": "584022"
+  },
+  {
+    "slNo": 145,
+    "name": "Sarubedda",
+    "villageCode": "584004"
+  },
+  {
+    "slNo": 146,
+    "name": "Sarubedda",
+    "villageCode": "583967"
+  },
+  {
+    "slNo": 147,
+    "name": "Siragam",
+    "villageCode": "584031"
+  },
+  {
+    "slNo": 148,
+    "name": "Sirasaguda",
+    "villageCode": "584098"
+  },
+  {
+    "slNo": 149,
+    "name": "Somelapadu",
+    "villageCode": "584072"
+  },
+  {
+    "slNo": 150,
+    "name": "Sukuruguda",
+    "villageCode": "584078"
+  },
+  {
+    "slNo": 151,
+    "name": "Sunkarametta",
+    "villageCode": "584073"
+  },
+  {
+    "slNo": 152,
+    "name": "Tadaka",
+    "villageCode": "583990"
+  },
+  {
+    "slNo": 153,
+    "name": "Tangulabedda",
+    "villageCode": "583986"
+  },
+  {
+    "slNo": 154,
+    "name": "Tidiguda",
+    "villageCode": "583981"
+  },
+  {
+    "slNo": 155,
+    "name": "Todubanda",
+    "villageCode": "584043"
+  },
+  {
+    "slNo": 156,
+    "name": "Tokavalasa",
+    "villageCode": "584029"
+  },
+  {
+    "slNo": 157,
+    "name": "Tokavalasa",
+    "villageCode": "583998"
+  },
+  {
+    "slNo": 158,
+    "name": "Toradambuvalasa",
+    "villageCode": "583987"
+  },
+  {
+    "slNo": 159,
+    "name": "Totavalasa",
+    "villageCode": "584093"
+  },
+  {
+    "slNo": 160,
+    "name": "Totavalasa",
+    "villageCode": "583965"
+  },
+  {
+    "slNo": 161,
+    "name": "Totavalasa",
+    "villageCode": "583994"
+  },
+  {
+    "slNo": 162,
+    "name": "Totavalasa",
+    "villageCode": "583939"
+  },
+  {
+    "slNo": 163,
+    "name": "Tudumu",
+    "villageCode": "583936"
+  },
+  {
+    "slNo": 164,
+    "name": "Tungagedda",
+    "villageCode": "583944"
+  },
+  {
+    "slNo": 165,
+    "name": "Urumulu",
+    "villageCode": "583980"
+  },
+  {
+    "slNo": 166,
+    "name": "Validipanasa",
+    "villageCode": "583982"
+  },
+  {
+    "slNo": 167,
+    "name": "Vanthalaguda",
+    "villageCode": "584096"
+  },
+  {
+    "slNo": 168,
+    "name": "Vanthamuru",
+    "villageCode": "584049"
+  },
+  {
+    "slNo": 169,
+    "name": "Varra",
+    "villageCode": "584033"
+  },
+  {
+    "slNo": 170,
+    "name": "Yandapallivalasa",
+    "villageCode": "584025"
+  }
+]

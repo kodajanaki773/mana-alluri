@@ -1,0 +1,171 @@
+.shared-header,
+.shared-footer,
+.shared-header-actions,
+.shared-card-heading,
+.shared-audio {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+}
+
+.shared-header {
+  justify-content: space-between;
+}
+
+.shared-header nav,
+.shared-dashboard-sidebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.shared-footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.shared-hero {
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+
+.shared-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.15;
+}
+
+.shared-button {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+}
+
+.shared-demo-badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+}
+
+.shared-source-info {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1rem 0;
+}
+
+.shared-source-info > div {
+  display: grid;
+  gap: 0.25rem;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+}
+
+.shared-source-info dt {
+  font-weight: 600;
+}
+
+.shared-source-info a {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.shared-search {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.shared-search input,
+.shared-language-switcher select,
+.shared-complaint-form input,
+.shared-complaint-form select,
+.shared-complaint-form textarea {
+  font: inherit;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.shared-language-switcher {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.shared-record-card,
+.shared-service-card {
+  border: 1px solid #d5ddd9;
+  border-radius: 0.9rem;
+  padding: 1rem;
+}
+
+.shared-card-heading {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.shared-record-card h3,
+.shared-service-card h3 {
+  margin-block: 0 0.5rem;
+}
+
+.shared-record-card > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shared-record-card > a:hover h3,
+.shared-service-card > a:hover {
+  text-decoration: underline;
+}
+
+.shared-voice-assistant {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.shared-map .leaflet-container {
+  min-height: 18rem;
+  width: 100%;
+}
+
+.shared-complaint-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.shared-complaint-form > label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.shared-complaint-form textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.shared-complaint-form .shared-consent {
+  align-items: start;
+  display: flex;
+}
+
+.shared-consent input {
+  min-height: 1.2rem;
+}
+
+@media (max-width: 42rem) {
+  .shared-header,
+  .shared-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .shared-source-info > div {
+    grid-template-columns: 1fr;
+  }
+}

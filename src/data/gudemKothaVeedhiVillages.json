@@ -1,0 +1,872 @@
+{
+  "mandalLgdCode": "04850",
+  "declaredTotal": 173,
+  "entriesProvided": 173,
+  "entries": [
+    {
+      "slNo": 1,
+      "name": "Adagarapalle",
+      "lgdCode": "585450"
+    },
+    {
+      "slNo": 2,
+      "name": "Agraharam",
+      "lgdCode": "585390"
+    },
+    {
+      "slNo": 3,
+      "name": "Agraharam",
+      "lgdCode": "585479"
+    },
+    {
+      "slNo": 4,
+      "name": "Ammavaridharakonda",
+      "lgdCode": "585414"
+    },
+    {
+      "slNo": 5,
+      "name": "Annavaram",
+      "lgdCode": "585550"
+    },
+    {
+      "slNo": 6,
+      "name": "Annavaram",
+      "lgdCode": "585433"
+    },
+    {
+      "slNo": 7,
+      "name": "Asurodda",
+      "lgdCode": "585525"
+    },
+    {
+      "slNo": 8,
+      "name": "Badasallu",
+      "lgdCode": "585495"
+    },
+    {
+      "slNo": 9,
+      "name": "Bathunuru",
+      "lgdCode": "585439"
+    },
+    {
+      "slNo": 10,
+      "name": "Boddalalagondi",
+      "lgdCode": "585401"
+    },
+    {
+      "slNo": 11,
+      "name": "Boddamamidi",
+      "lgdCode": "585481"
+    },
+    {
+      "slNo": 12,
+      "name": "Boddamanupakalu",
+      "lgdCode": "585477"
+    },
+    {
+      "slNo": 13,
+      "name": "Boddamanupakalu",
+      "lgdCode": "585476"
+    },
+    {
+      "slNo": 14,
+      "name": "Bonampalle",
+      "lgdCode": "585531"
+    },
+    {
+      "slNo": 15,
+      "name": "Boyalapalem",
+      "lgdCode": "585503"
+    },
+    {
+      "slNo": 16,
+      "name": "Burugupakalu",
+      "lgdCode": "585456"
+    },
+    {
+      "slNo": 17,
+      "name": "Busikonda",
+      "lgdCode": "585379"
+    },
+    {
+      "slNo": 18,
+      "name": "Busulu",
+      "lgdCode": "585489"
+    },
+    {
+      "slNo": 19,
+      "name": "Challanisilpa",
+      "lgdCode": "585384"
+    },
+    {
+      "slNo": 20,
+      "name": "Chamagedda",
+      "lgdCode": "585412"
+    },
+    {
+      "slNo": 21,
+      "name": "Chapagedda",
+      "lgdCode": "585536"
+    },
+    {
+      "slNo": 22,
+      "name": "Chaparathipalem",
+      "lgdCode": "585499"
+    },
+    {
+      "slNo": 23,
+      "name": "Cheedigunta",
+      "lgdCode": "585427"
+    },
+    {
+      "slNo": 24,
+      "name": "Chekkalamaddi",
+      "lgdCode": "585419"
+    },
+    {
+      "slNo": 25,
+      "name": "Chelakaveedhi",
+      "lgdCode": "585415"
+    },
+    {
+      "slNo": 26,
+      "name": "Cherapalle",
+      "lgdCode": "585473"
+    },
+    {
+      "slNo": 27,
+      "name": "Chinnajadumuru",
+      "lgdCode": "585510"
+    },
+    {
+      "slNo": 28,
+      "name": "Chintagoppu",
+      "lgdCode": "585430"
+    },
+    {
+      "slNo": 29,
+      "name": "Chintalapadu",
+      "lgdCode": "585465"
+    },
+    {
+      "slNo": 30,
+      "name": "Chintalawada",
+      "lgdCode": "585397"
+    },
+    {
+      "slNo": 31,
+      "name": "Chittamamidi",
+      "lgdCode": "585509"
+    },
+    {
+      "slNo": 32,
+      "name": "Chodirai",
+      "lgdCode": "585428"
+    },
+    {
+      "slNo": 33,
+      "name": "Dabbagedda",
+      "lgdCode": "585424"
+    },
+    {
+      "slNo": 34,
+      "name": "Dabbagondi",
+      "lgdCode": "585406"
+    },
+    {
+      "slNo": 35,
+      "name": "Damanapalle",
+      "lgdCode": "585547"
+    },
+    {
+      "slNo": 36,
+      "name": "Darakonda",
+      "lgdCode": "585420"
+    },
+    {
+      "slNo": 37,
+      "name": "Dengurai",
+      "lgdCode": "585511"
+    },
+    {
+      "slNo": 38,
+      "name": "Devarapalle",
+      "lgdCode": "585518"
+    },
+    {
+      "slNo": 39,
+      "name": "Doddikonda",
+      "lgdCode": "585543"
+    },
+    {
+      "slNo": 40,
+      "name": "Dokuluru",
+      "lgdCode": "585496"
+    },
+    {
+      "slNo": 41,
+      "name": "Ducharapalem",
+      "lgdCode": "585527"
+    },
+    {
+      "slNo": 42,
+      "name": "Duppalawada",
+      "lgdCode": "585386"
+    },
+    {
+      "slNo": 43,
+      "name": "Durgam",
+      "lgdCode": "585410"
+    },
+    {
+      "slNo": 44,
+      "name": "Etarobbulu",
+      "lgdCode": "585488"
+    },
+    {
+      "slNo": 45,
+      "name": "Gaigampalle",
+      "lgdCode": "585460"
+    },
+    {
+      "slNo": 46,
+      "name": "Galikonda",
+      "lgdCode": "585440"
+    },
+    {
+      "slNo": 47,
+      "name": "Gandepalle",
+      "lgdCode": "585512"
+    },
+    {
+      "slNo": 48,
+      "name": "Gangavaram",
+      "lgdCode": "585392"
+    },
+    {
+      "slNo": 49,
+      "name": "Garikibanda",
+      "lgdCode": "585504"
+    },
+    {
+      "slNo": 50,
+      "name": "Gilligondi",
+      "lgdCode": "585403"
+    },
+    {
+      "slNo": 51,
+      "name": "Ginjangi",
+      "lgdCode": "585458"
+    },
+    {
+      "slNo": 52,
+      "name": "Godichinta",
+      "lgdCode": "585411"
+    },
+    {
+      "slNo": 53,
+      "name": "Gollapalle",
+      "lgdCode": "585396"
+    },
+    {
+      "slNo": 54,
+      "name": "Gomuvada",
+      "lgdCode": "585507"
+    },
+    {
+      "slNo": 55,
+      "name": "Gondipalle",
+      "lgdCode": "585474"
+    },
+    {
+      "slNo": 56,
+      "name": "Gorrelova",
+      "lgdCode": "585426"
+    },
+    {
+      "slNo": 57,
+      "name": "Gudem Colony",
+      "lgdCode": "585532"
+    },
+    {
+      "slNo": 58,
+      "name": "Gudem Kotha Veedhi",
+      "lgdCode": "585486"
+    },
+    {
+      "slNo": 59,
+      "name": "Gudem Patha Veedhi",
+      "lgdCode": "585478"
+    },
+    {
+      "slNo": 60,
+      "name": "Gudimamidi",
+      "lgdCode": "585402"
+    },
+    {
+      "slNo": 61,
+      "name": "Gudiwada",
+      "lgdCode": "585453"
+    },
+    {
+      "slNo": 62,
+      "name": "Gummalagondi",
+      "lgdCode": "585483"
+    },
+    {
+      "slNo": 63,
+      "name": "Gummirevulu",
+      "lgdCode": "585436"
+    },
+    {
+      "slNo": 64,
+      "name": "Gunalanka",
+      "lgdCode": "585520"
+    },
+    {
+      "slNo": 65,
+      "name": "Gunkurolu",
+      "lgdCode": "585405"
+    },
+    {
+      "slNo": 66,
+      "name": "Jadumuru",
+      "lgdCode": "585506"
+    },
+    {
+      "slNo": 67,
+      "name": "Jajipakalu",
+      "lgdCode": "585416"
+    },
+    {
+      "slNo": 68,
+      "name": "Jampalova",
+      "lgdCode": "585442"
+    },
+    {
+      "slNo": 69,
+      "name": "Jangampadu",
+      "lgdCode": "585519"
+    },
+    {
+      "slNo": 70,
+      "name": "Jerrila",
+      "lgdCode": "585452"
+    },
+    {
+      "slNo": 71,
+      "name": "Jerrilakothuru",
+      "lgdCode": "585451"
+    },
+    {
+      "slNo": 72,
+      "name": "Jonnamamidi",
+      "lgdCode": "585383"
+    },
+    {
+      "slNo": 73,
+      "name": "Kadugulu",
+      "lgdCode": "585537"
+    },
+    {
+      "slNo": 74,
+      "name": "Kakanuru",
+      "lgdCode": "585435"
+    },
+    {
+      "slNo": 75,
+      "name": "Kakulagedda",
+      "lgdCode": "585418"
+    },
+    {
+      "slNo": 76,
+      "name": "Kampamanupakalu",
+      "lgdCode": "585487"
+    },
+    {
+      "slNo": 77,
+      "name": "Katragedda",
+      "lgdCode": "585381"
+    },
+    {
+      "slNo": 78,
+      "name": "Kattupalle",
+      "lgdCode": "585544"
+    },
+    {
+      "slNo": 79,
+      "name": "Kimulabanda",
+      "lgdCode": "585540"
+    },
+    {
+      "slNo": 80,
+      "name": "Kodisingi-2",
+      "lgdCode": "585542"
+    },
+    {
+      "slNo": 81,
+      "name": "Kodisingi",
+      "lgdCode": "585516"
+    },
+    {
+      "slNo": 82,
+      "name": "Kokkitapadu",
+      "lgdCode": "585497"
+    },
+    {
+      "slNo": 83,
+      "name": "Kommalawada",
+      "lgdCode": "585425"
+    },
+    {
+      "slNo": 84,
+      "name": "Kommarapalle",
+      "lgdCode": "585387"
+    },
+    {
+      "slNo": 85,
+      "name": "Kondajartha",
+      "lgdCode": "585438"
+    },
+    {
+      "slNo": 86,
+      "name": "Kondakichangi",
+      "lgdCode": "585461"
+    },
+    {
+      "slNo": 87,
+      "name": "Kondawada",
+      "lgdCode": "585470"
+    },
+    {
+      "slNo": 88,
+      "name": "Kondrupalle",
+      "lgdCode": "585400"
+    },
+    {
+      "slNo": 89,
+      "name": "Kongapakalu",
+      "lgdCode": "585423"
+    },
+    {
+      "slNo": 90,
+      "name": "Korapalle",
+      "lgdCode": "585471"
+    },
+    {
+      "slNo": 91,
+      "name": "Kothagudem",
+      "lgdCode": "585533"
+    },
+    {
+      "slNo": 92,
+      "name": "Kothapalem",
+      "lgdCode": "585468"
+    },
+    {
+      "slNo": 93,
+      "name": "Kothapalle",
+      "lgdCode": "585475"
+    },
+    {
+      "slNo": 94,
+      "name": "Kothawada",
+      "lgdCode": "585457"
+    },
+    {
+      "slNo": 95,
+      "name": "Kothurukota",
+      "lgdCode": "585432"
+    },
+    {
+      "slNo": 96,
+      "name": "Kotnabilli",
+      "lgdCode": "585523"
+    },
+    {
+      "slNo": 97,
+      "name": "Kotturu",
+      "lgdCode": "585421"
+    },
+    {
+      "slNo": 98,
+      "name": "Kunkkumpudi",
+      "lgdCode": "585482"
+    },
+    {
+      "slNo": 99,
+      "name": "Lakkavaram",
+      "lgdCode": "585492"
+    },
+    {
+      "slNo": 100,
+      "name": "Lakkavarapupeta",
+      "lgdCode": "585502"
+    },
+    {
+      "slNo": 101,
+      "name": "Lankapakalu",
+      "lgdCode": "585445"
+    },
+    {
+      "slNo": 102,
+      "name": "Lingavaram",
+      "lgdCode": "585545"
+    },
+    {
+      "slNo": 103,
+      "name": "Lubbagunta",
+      "lgdCode": "585462"
+    },
+    {
+      "slNo": 104,
+      "name": "Madem",
+      "lgdCode": "585546"
+    },
+    {
+      "slNo": 105,
+      "name": "Madimalla",
+      "lgdCode": "585431"
+    },
+    {
+      "slNo": 106,
+      "name": "Mangalapalem",
+      "lgdCode": "585517"
+    },
+    {
+      "slNo": 107,
+      "name": "Marripalem",
+      "lgdCode": "585447"
+    },
+    {
+      "slNo": 108,
+      "name": "Mondigedda",
+      "lgdCode": "585454"
+    },
+    {
+      "slNo": 109,
+      "name": "Muddula Busikonda",
+      "lgdCode": "585441"
+    },
+    {
+      "slNo": 110,
+      "name": "Munagarapalle",
+      "lgdCode": "585448"
+    },
+    {
+      "slNo": 111,
+      "name": "Nadimiveedhi",
+      "lgdCode": "585407"
+    },
+    {
+      "slNo": 112,
+      "name": "Naramamidi Gondi",
+      "lgdCode": "585393"
+    },
+    {
+      "slNo": 113,
+      "name": "Neelavaram",
+      "lgdCode": "585530"
+    },
+    {
+      "slNo": 114,
+      "name": "Nelajaratha",
+      "lgdCode": "585434"
+    },
+    {
+      "slNo": 115,
+      "name": "Nemmathotapalem",
+      "lgdCode": "585455"
+    },
+    {
+      "slNo": 116,
+      "name": "Neredupalle",
+      "lgdCode": "585388"
+    },
+    {
+      "slNo": 117,
+      "name": "Nerudubanda",
+      "lgdCode": "585501"
+    },
+    {
+      "slNo": 118,
+      "name": "Nimmachettu",
+      "lgdCode": "585394"
+    },
+    {
+      "slNo": 119,
+      "name": "Nimmalapalem",
+      "lgdCode": "585514"
+    },
+    {
+      "slNo": 120,
+      "name": "Nittamamidi Palem",
+      "lgdCode": "585464"
+    },
+    {
+      "slNo": 121,
+      "name": "Panasalapadu",
+      "lgdCode": "585472"
+    },
+    {
+      "slNo": 122,
+      "name": "Panasapalle",
+      "lgdCode": "585446"
+    },
+    {
+      "slNo": 123,
+      "name": "Panasapalle",
+      "lgdCode": "585463"
+    },
+    {
+      "slNo": 124,
+      "name": "Paramasingavaram",
+      "lgdCode": "585437"
+    },
+    {
+      "slNo": 125,
+      "name": "Parikala",
+      "lgdCode": "585538"
+    },
+    {
+      "slNo": 126,
+      "name": "Patha Yerragedda",
+      "lgdCode": "585493"
+    },
+    {
+      "slNo": 127,
+      "name": "Pebbampalle",
+      "lgdCode": "585408"
+    },
+    {
+      "slNo": 128,
+      "name": "Pedakothuru",
+      "lgdCode": "585541"
+    },
+    {
+      "slNo": 129,
+      "name": "Pedapadu",
+      "lgdCode": "585490"
+    },
+    {
+      "slNo": 130,
+      "name": "Peddammagondi",
+      "lgdCode": "585398"
+    },
+    {
+      "slNo": 131,
+      "name": "Peddavalasa",
+      "lgdCode": "585505"
+    },
+    {
+      "slNo": 132,
+      "name": "Petrai",
+      "lgdCode": "585391"
+    },
+    {
+      "slNo": 133,
+      "name": "Pilligedda",
+      "lgdCode": "585380"
+    },
+    {
+      "slNo": 134,
+      "name": "Pilligondi",
+      "lgdCode": "585395"
+    },
+    {
+      "slNo": 135,
+      "name": "Pippaladoddi",
+      "lgdCode": "585548"
+    },
+    {
+      "slNo": 136,
+      "name": "Pujaripakalu",
+      "lgdCode": "585485"
+    },
+    {
+      "slNo": 137,
+      "name": "R.V. Nagar",
+      "lgdCode": "585534"
+    },
+    {
+      "slNo": 138,
+      "name": "Rajumanupakalu",
+      "lgdCode": "585539"
+    },
+    {
+      "slNo": 139,
+      "name": "Rallagedda",
+      "lgdCode": "585389"
+    },
+    {
+      "slNo": 140,
+      "name": "Rallagedda",
+      "lgdCode": "585399"
+    },
+    {
+      "slNo": 141,
+      "name": "Ramagedda",
+      "lgdCode": "585529"
+    },
+    {
+      "slNo": 142,
+      "name": "Rampulu",
+      "lgdCode": "585498"
+    },
+    {
+      "slNo": 143,
+      "name": "Reyyalagedda",
+      "lgdCode": "585413"
+    },
+    {
+      "slNo": 144,
+      "name": "Rinthada",
+      "lgdCode": "585526"
+    },
+    {
+      "slNo": 145,
+      "name": "Rosaiguda",
+      "lgdCode": "585385"
+    },
+    {
+      "slNo": 146,
+      "name": "S. Kothuru",
+      "lgdCode": "585443"
+    },
+    {
+      "slNo": 147,
+      "name": "Sagulu",
+      "lgdCode": "585491"
+    },
+    {
+      "slNo": 148,
+      "name": "Sankada",
+      "lgdCode": "585524"
+    },
+    {
+      "slNo": 149,
+      "name": "Sankadakothuru",
+      "lgdCode": "585513"
+    },
+    {
+      "slNo": 150,
+      "name": "Santha Neredupalle",
+      "lgdCode": "585382"
+    },
+    {
+      "slNo": 151,
+      "name": "Saprla",
+      "lgdCode": "585444"
+    },
+    {
+      "slNo": 152,
+      "name": "Signapalle",
+      "lgdCode": "585549"
+    },
+    {
+      "slNo": 153,
+      "name": "Siribala",
+      "lgdCode": "585449"
+    },
+    {
+      "slNo": 154,
+      "name": "Suravaram",
+      "lgdCode": "585515"
+    },
+    {
+      "slNo": 155,
+      "name": "Tadakapalle",
+      "lgdCode": "585409"
+    },
+    {
+      "slNo": 156,
+      "name": "Teemulabanda",
+      "lgdCode": "585484"
+    },
+    {
+      "slNo": 157,
+      "name": "Thurumamidi",
+      "lgdCode": "585500"
+    },
+    {
+      "slNo": 158,
+      "name": "Tokarai",
+      "lgdCode": "585429"
+    },
+    {
+      "slNo": 159,
+      "name": "Upper Sileru Project Site Camp (CT)",
+      "lgdCode": "585551"
+    },
+    {
+      "slNo": 160,
+      "name": "Vadamamidi",
+      "lgdCode": "585480"
+    },
+    {
+      "slNo": 161,
+      "name": "Valasagedda",
+      "lgdCode": "585378"
+    },
+    {
+      "slNo": 162,
+      "name": "Vanabalingam",
+      "lgdCode": "585459"
+    },
+    {
+      "slNo": 163,
+      "name": "Vanchula",
+      "lgdCode": "585469"
+    },
+    {
+      "slNo": 164,
+      "name": "Vanthadapalle",
+      "lgdCode": "585466"
+    },
+    {
+      "slNo": 165,
+      "name": "Vasuwada",
+      "lgdCode": "585508"
+    },
+    {
+      "slNo": 166,
+      "name": "Veeravaram",
+      "lgdCode": "585467"
+    },
+    {
+      "slNo": 167,
+      "name": "Vusurugudem",
+      "lgdCode": "585521"
+    },
+    {
+      "slNo": 168,
+      "name": "Yebulum",
+      "lgdCode": "585528"
+    },
+    {
+      "slNo": 169,
+      "name": "Yenugubayalu",
+      "lgdCode": "585422"
+    },
+    {
+      "slNo": 170,
+      "name": "Yenugugondi",
+      "lgdCode": "585417"
+    },
+    {
+      "slNo": 171,
+      "name": "Yernabilli",
+      "lgdCode": "585522"
+    },
+    {
+      "slNo": 172,
+      "name": "Yerracheruvulu",
+      "lgdCode": "585494"
+    },
+    {
+      "slNo": 173,
+      "name": "Yerravaram",
+      "lgdCode": "585535"
+    }
+  ]
+}
