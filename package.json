@@ -4,6 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    {
+  "scripts": {
+    "start": "node server/index.js"
+  }
+}
     "start": "node server/index.js",
     "dev": "vite",
     "dev:all": "node server/scripts/devAll.js",
