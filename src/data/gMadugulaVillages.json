@@ -1,5 +1,5 @@
 {
-  "entriesProvided": 118,
+  "entriesProvided": 119,
   "entries": [
     {"slNo": 1, "name": "A.Bandaveedhi", "lgdCode": "584868"},
     {"slNo": 2, "name": "Addulu", "lgdCode": "585042"},
@@ -118,6 +118,7 @@
     {"slNo": 115, "name": "Jeelugulagoyya", "lgdCode": "584829"},
     {"slNo": 116, "name": "Jerrai", "lgdCode": "585075"},
     {"slNo": 117, "name": "Jogulaputtu", "lgdCode": "584971"},
-    {"slNo": 118, "name": "Jolamputtu", "lgdCode": "585059"}
+    {"slNo": 118, "name": "Jolamputtu", "lgdCode": "585059"},
+    {"slNo": 119, "name": "Jurrai", "lgdCode": "585125"}
   ]
 }

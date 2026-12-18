@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
 import { createServer } from "node:http";
 import { createApp } from "../app.js";
-import { AdminUser, AuditHistory, NewsEvent } from "../models/index.js";
+import { AdminUser, AuditHistory, NewsEvent, NewsImage } from "../models/index.js";
 
 const config = {
   jwtSecret: "test-secret-that-is-long-enough-to-pass-config",
@@ -104,6 +104,54 @@ test("invalid news dates are rejected and notifications use their own record typ
   } finally {
     NewsEvent.find = originalFind;
     NewsEvent.countDocuments = originalCount;
+    await stopServer(server);
+  }
+});
+
+test("public news records expose linked featured and gallery image metadata", async () => {
+  const originalFind = NewsEvent.find;
+  const originalCount = NewsEvent.countDocuments;
+  const originalImageFind = NewsImage.find;
+  const imageId = "507f1f77bcf86cd799439013";
+  NewsEvent.find = () => ({
+    sort() { return this; },
+    skip() { return this; },
+    limit() { return this; },
+    lean: async () => [{
+      _id: "507f1f77bcf86cd799439012",
+      title: "Community health camp",
+      kind: "News",
+      category: "health",
+      sourceName: "District administration",
+      sourceLink: "https://example.gov.in/news",
+      status: "Verified",
+      imageIds: [imageId],
+      featuredImageId: imageId,
+    }],
+  });
+  NewsEvent.countDocuments = async () => 1;
+  NewsImage.find = () => ({
+    lean: async () => [{
+      _id: imageId,
+      category: "health",
+      altText: "Health camp at the community centre",
+      caption: "Medical examination",
+      variants: [{ width: 480, height: 320, size: 12500, storageKey: `${imageId}-480.webp` }],
+    }],
+  });
+  const { server, port } = await startServer();
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/api/news-events?kind=events`);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.data[0].featuredImage.altText, "Health camp at the community centre");
+    assert.deepEqual(body.data[0].images.map((image) => image.id), [imageId]);
+    assert.equal(body.data[0].featuredImage.variants[0].url, `/api/news-images/${imageId}/480`);
+  } finally {
+    NewsEvent.find = originalFind;
+    NewsEvent.countDocuments = originalCount;
+    NewsImage.find = originalImageFind;
     await stopServer(server);
   }
 });

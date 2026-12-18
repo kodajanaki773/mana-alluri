@@ -1,6 +1,9 @@
 import "dotenv/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const required = ["MONGODB_URI", "JWT_SECRET"];
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 export function getConfig() {
   const missing = required.filter((key) => !process.env[key]?.trim());
@@ -24,5 +27,8 @@ export function getConfig() {
     enableLinkChecks: process.env.ENABLE_LINK_CHECKS === "true",
     openAiApiKey: process.env.OPENAI_API_KEY?.trim() || "",
     openAiModel: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
+    newsImageStorageDir: process.env.NEWS_IMAGE_STORAGE_DIR?.trim()
+      ? path.resolve(process.env.NEWS_IMAGE_STORAGE_DIR.trim())
+      : path.join(serverDirectory, "storage", "news-images"),
   };
 }

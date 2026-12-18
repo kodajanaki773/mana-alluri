@@ -148,22 +148,161 @@ const schemes = [
     applicationProcess: ["Register on the official e-Shram portal or obtain assisted registration at an authorised Common Service Centre.", "Check and update profile details on the official portal."],
     officialLink: "https://eshram.gov.in/",
   },
+  {
+    slug: "ap-post-matric-scholarship-st",
+    name: "Post-Matric Scholarship for Scheduled Tribe Students (Andhra Pradesh)",
+    department: "Ministry of Tribal Affairs and Government of Andhra Pradesh",
+    category: "Tribal Welfare",
+    scope: "Andhra Pradesh",
+    description: "A centrally sponsored scholarship implemented by States, including Andhra Pradesh, for eligible Scheduled Tribe students pursuing recognised post-matric courses.",
+    eligibility: ["The Ministry of Tribal Affairs lists recognised post-matric study and a parental income limit of ₹2.5 lakh per year; confirm current state rules and application-year guidelines before applying."],
+    benefits: ["The scheme covers compulsory fees subject to the State limit and a course-dependent maintenance allowance; confirm the current amount and conditions in the official guidelines."],
+    documents: ["The official application portal identifies the documents required for the selected course and application year; check it before applying."],
+    applicationProcess: ["Apply through the Andhra Pradesh Jnanabhumi portal or the application route specified in the current State notification.", "Complete institution and State verification and track the application through the official portal."],
+    officialLink: "https://jnanabhumi.ap.gov.in/",
+  },
+  {
+    slug: "indira-gandhi-national-old-age-pension-scheme",
+    name: "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+    department: "Department of Rural Development, Ministry of Rural Development",
+    category: "Pension",
+    description: "A National Social Assistance Programme component providing social assistance to eligible older people through State and Union Territory implementation.",
+    eligibility: ["Age, household and other eligibility conditions are set by the current NSAP and State rules; confirm the applicable Andhra Pradesh criteria with the official portal or local authority."],
+    benefits: ["Pension assistance is subject to current Central and Andhra Pradesh rules; the payable amount and eligibility must be confirmed with the official source."],
+    documents: ["Identity and age proof and household details as requested by the current State application process."],
+    applicationProcess: ["Check current eligibility and application instructions with the Andhra Pradesh social security pension portal or local Gram/Ward Secretariat.", "Submit the requested documents and check the application status through the official channel."],
+    officialLink: "https://sspensions.ap.gov.in/",
+  },
+  {
+    slug: "indira-gandhi-national-disability-pension-scheme",
+    name: "Indira Gandhi National Disability Pension Scheme (IGNDPS)",
+    department: "Department of Rural Development, Ministry of Rural Development",
+    category: "Pension",
+    description: "A National Social Assistance Programme component for eligible persons with disabilities, implemented with State-specific application and verification rules.",
+    eligibility: ["Disability, household and other eligibility conditions are defined by current NSAP and Andhra Pradesh rules; confirm the applicable criteria with the official portal or local authority."],
+    benefits: ["Pension assistance is subject to current Central and Andhra Pradesh rules; the payable amount and eligibility must be confirmed with the official source."],
+    documents: ["Identity, disability and household documents as requested by the current State application process."],
+    applicationProcess: ["Check current eligibility and application instructions with the Andhra Pradesh social security pension portal or local Gram/Ward Secretariat.", "Submit the requested documents and check the application status through the official channel."],
+    officialLink: "https://sspensions.ap.gov.in/",
+  },
 ];
+
+const classifications = {
+  "pm-kisan-samman-nidhi": {
+    category: "Agriculture",
+    beneficiaries: ["Farmers"],
+    keywords: ["farmer", "income support", "landholding", "PM Kisan"],
+    sourceName: "PM-KISAN, Department of Agriculture and Farmers Welfare",
+  },
+  "ayushman-bharat-pm-jay": {
+    category: "Healthcare",
+    beneficiaries: ["General Public", "Senior Citizens", "Disabled Persons"],
+    keywords: ["health", "hospital", "health assurance", "PM-JAY"],
+    sourceName: "National Health Authority",
+  },
+  "pm-awas-yojana": {
+    category: "Housing",
+    beneficiaries: ["General Public", "Tribal Communities"],
+    keywords: ["housing", "house", "urban", "rural", "PMAY"],
+    sourceName: "Ministry of Housing and Urban Affairs",
+  },
+  "sukanya-samriddhi-yojana": {
+    category: "Women Welfare",
+    beneficiaries: ["Women"],
+    keywords: ["girl child", "savings", "women", "education"],
+    sourceName: "National Savings Institute, Ministry of Finance",
+  },
+  "beti-bachao-beti-padhao": {
+    category: "Women Welfare",
+    beneficiaries: ["Women", "General Public"],
+    keywords: ["girl child", "education", "awareness", "women"],
+    sourceName: "Ministry of Women and Child Development",
+  },
+  "pm-jan-dhan-yojana": {
+    category: "Financial Inclusion",
+    beneficiaries: ["General Public"],
+    keywords: ["bank account", "financial inclusion", "banking", "DBT"],
+    sourceName: "Department of Financial Services, Ministry of Finance",
+  },
+  "pm-mudra-yojana": {
+    category: "Employment and Skill Development",
+    beneficiaries: ["General Public", "Women"],
+    keywords: ["micro enterprise", "business loan", "self employment", "MUDRA"],
+    sourceName: "Department of Financial Services, Ministry of Finance",
+  },
+  "pradhan-mantri-ujjwala-yojana": {
+    category: "Women Welfare",
+    beneficiaries: ["Women"],
+    keywords: ["LPG", "cooking gas", "household", "PMUY"],
+    sourceName: "Ministry of Petroleum and Natural Gas",
+  },
+  "atal-pension-yojana": {
+    category: "Pension",
+    beneficiaries: ["General Public"],
+    keywords: ["pension", "retirement", "savings", "APY"],
+    sourceName: "Pension Fund Regulatory and Development Authority",
+  },
+  "national-scholarship-portal": {
+    category: "Education",
+    beneficiaries: ["Students", "Tribal Communities"],
+    keywords: ["scholarship", "student", "education", "NSP"],
+    sourceName: "National Scholarship Portal, Government of India",
+  },
+  mgnrega: {
+    category: "Employment and Skill Development",
+    beneficiaries: ["General Public", "Farmers"],
+    keywords: ["rural employment", "wage work", "job card", "MGNREGA"],
+    sourceName: "Ministry of Rural Development",
+  },
+  "e-shram": {
+    category: "Employment and Skill Development",
+    beneficiaries: ["General Public", "Women", "Tribal Communities"],
+    keywords: ["unorganised workers", "worker registration", "social security", "e-Shram"],
+    sourceName: "Ministry of Labour and Employment",
+  },
+  "ap-post-matric-scholarship-st": {
+    category: "Tribal Welfare",
+    beneficiaries: ["Students", "Tribal Communities"],
+    keywords: ["tribal scholarship", "ST students", "post matric", "Jnanabhumi"],
+    sourceName: "Ministry of Tribal Affairs and Andhra Pradesh Jnanabhumi",
+    sourceLink: "https://tribal.nic.in/Scholarship.aspx",
+    verifiedAt: new Date("2026-12-17T00:00:00.000Z"),
+  },
+  "indira-gandhi-national-old-age-pension-scheme": {
+    category: "Pension",
+    beneficiaries: ["Senior Citizens"],
+    keywords: ["old age", "senior citizens", "social assistance", "NSAP"],
+    sourceName: "National Social Assistance Programme, Ministry of Rural Development",
+    sourceLink: "https://nsap.nic.in/",
+    verifiedAt: new Date("2026-12-17T00:00:00.000Z"),
+  },
+  "indira-gandhi-national-disability-pension-scheme": {
+    category: "Pension",
+    beneficiaries: ["Disabled Persons"],
+    keywords: ["disability", "pension", "social assistance", "NSAP"],
+    sourceName: "National Social Assistance Programme, Ministry of Rural Development",
+    sourceLink: "https://nsap.nic.in/",
+    verifiedAt: new Date("2026-12-17T00:00:00.000Z"),
+  },
+};
 
 async function main() {
   const config = getConfig();
   await mongoose.connect(config.mongodbUri, { serverSelectionTimeoutMS: 10000 });
 
   for (const scheme of schemes) {
+    const classification = classifications[scheme.slug];
+    if (!classification) throw new Error(`Missing beneficiary and source metadata for ${scheme.slug}.`);
     await Scheme.updateOne(
       { slug: scheme.slug },
       {
         $set: {
           ...scheme,
-          sourceLink: scheme.officialLink,
+          ...classification,
+          sourceLink: classification.sourceLink ?? scheme.officialLink,
           status: "Verified",
-          verifiedAt,
-          lastUpdated: verifiedAt,
+          verifiedAt: classification.verifiedAt ?? verifiedAt,
+          lastUpdated: classification.verifiedAt ?? verifiedAt,
         },
       },
       { upsert: true, runValidators: true },

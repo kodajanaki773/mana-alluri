@@ -3,6 +3,7 @@ import { ExternalLink, HeartPulse, MapPin, Search, Siren } from "lucide-react";
 import { healthCopy, type HealthCategoryId, type HealthLanguage } from "../i18n/health";
 import { healthService, type HealthFacilityRecord } from "../services/healthService";
 import { getAlluriMandalOptions } from "../data/mandalOptions";
+import { usePortalDataRevision } from "../services/liveUpdates";
 
 const categoryIds: HealthCategoryId[] = [
   "hospital", "phc", "chc", "govHospital", "doctor", "camp", "scheme",
@@ -10,6 +11,7 @@ const categoryIds: HealthCategoryId[] = [
 ];
 
 export default function HealthPage({ language }: { language: HealthLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const copy = healthCopy[language];
   const [category, setCategory] = useState<HealthCategoryId | "all">("all");
   const [mandal, setMandal] = useState<string | "all">("all");
@@ -24,7 +26,7 @@ export default function HealthPage({ language }: { language: HealthLanguage }) {
       .then((items) => { if (active) setFacilities(items); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [search, category, mandal]);
+  }, [search, category, mandal, dataRevision]);
   const mandalOptions = useMemo(
     () => getAlluriMandalOptions(facilities.map((facility) => facility.mandal)),
     [facilities],

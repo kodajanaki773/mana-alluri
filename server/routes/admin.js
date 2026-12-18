@@ -2,11 +2,12 @@ import { Router } from "express";
 import multer from "multer";
 import csvParser from "csv-parser";
 import { Readable } from "node:stream";
-import { AdminUser, AuditHistory, Grievance, Source, Village, resourceModels } from "../models/index.js";
+import { AdminUser, AuditHistory, Grievance, NewsImage, Source, Village, resourceModels } from "../models/index.js";
 import { asyncHandler, HttpError } from "../lib/http.js";
 import { requireAuth, requireRoles } from "../middleware/auth.js";
 import { resolveSafeHttpsUrl } from "../lib/urlSafety.js";
 import { checkOfficialLink } from "../jobs/maintenance.js";
+import { newsImageStorageDirectory, removeUnreferencedNewsImages } from "../services/newsImages.js";
 
 const router = Router();
 const upload = multer({
@@ -22,7 +23,7 @@ const editableRoles = [requireAuth, requireRoles("admin", "editor")];
 const reviewRoles = [requireAuth, requireRoles("admin", "reviewer")];
 const grievanceStatuses = ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Rejected"];
 const villageResources = new Set(["villages", "village-services", "village-projects", "village-reports"]);
-const resetVerificationOnEdit = new Set([...villageResources, "news-events"]);
+const resetVerificationOnEdit = new Set([...villageResources, "news-events", "schemes"]);
 
 function adminGrievance(record) {
   const value = record.toObject ? record.toObject() : record;
@@ -31,7 +32,9 @@ function adminGrievance(record) {
     reference: value.reference,
     category: value.category,
     title: value.title || value.description?.slice(0, 120) || "",
+    ...(value.district ? { district: value.district } : {}),
     mandal: value.mandal,
+    ...(value.gramPanchayat ? { gramPanchayat: value.gramPanchayat } : {}),
     village: value.village,
     description: value.description,
     reporterName: value.reporterName ?? "",
@@ -64,8 +67,34 @@ function getModel(resource) {
 async function validateVillageReference(resource, input) {
   if (!["village-services", "village-projects", "village-reports"].includes(resource) || input.villageId === undefined) return;
   const villageId = typeof input.villageId === "string" ? input.villageId.trim() : "";
-  if (!/^[a-f\d]{24}$/i.test(villageId) || !await Village.exists({ _id: villageId })) {
-    throw new HttpError(400, "Choose an existing village record.");
+  if (!/^[a-f\d]{24}$/i.test(villageId) || !await Village.exists({ _id: villageId, status: "Verified" })) {
+    throw new HttpError(400, "Choose a verified village record.");
+  }
+}
+
+async function validateNewsImageReferences(resource, input, record) {
+  if (resource !== "news-events") return;
+  const imageIds = input.imageIds === undefined ? (record?.imageIds ?? []) : input.imageIds;
+  if (!Array.isArray(imageIds) || imageIds.length > 6) {
+    throw new HttpError(400, "A news record can include at most six images.");
+  }
+  const normalizedIds = imageIds.map((value) => typeof value === "string" ? value : value?.toString?.());
+  if (normalizedIds.some((id) => !/^[a-f\d]{24}$/i.test(id ?? "")) || new Set(normalizedIds).size !== normalizedIds.length) {
+    throw new HttpError(400, "Choose valid, unique news images.");
+  }
+  const featuredValue = input.featuredImageId === undefined ? record?.featuredImageId : input.featuredImageId;
+  const featuredId = featuredValue === null || featuredValue === "" || featuredValue === undefined
+    ? ""
+    : typeof featuredValue === "string" ? featuredValue : featuredValue.toString();
+  if (featuredId && (!/^[a-f\d]{24}$/i.test(featuredId) || !normalizedIds.includes(featuredId))) {
+    throw new HttpError(400, "Choose a featured image from the attached images.");
+  }
+  if (!normalizedIds.length) return;
+  const images = await NewsImage.find({ _id: { $in: normalizedIds } }).select("category").lean();
+  if (images.length !== normalizedIds.length) throw new HttpError(400, "One or more selected image files are unavailable.");
+  const category = input.category ?? record?.category;
+  if (category && images.some((image) => image.category !== category)) {
+    throw new HttpError(400, "Image category must match the news record category.");
   }
 }
 
@@ -129,7 +158,7 @@ router.get("/grievances", requireRoles("admin", "reviewer"), asyncHandler(async 
   const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
   if (search) {
     const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    filter.$or = ["reference", "category", "mandal", "village", "description"].map((field) => ({
+    filter.$or = ["reference", "category", "district", "mandal", "gramPanchayat", "village", "description"].map((field) => ({
       [field]: { $regex: escaped, $options: "i" },
     }));
   }
@@ -214,6 +243,22 @@ router.get("/audit", requireRoles("admin", "reviewer"), asyncHandler(async (req,
   res.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 }));
 
+router.get("/accounts", requireRoles("admin"), asyncHandler(async (_req, res) => {
+  const accounts = await AdminUser.find()
+    .select("email role active createdAt")
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
+  res.json({
+    data: accounts.map(({ _id, email, role, active, createdAt }) => ({
+      id: _id.toString(),
+      email,
+      role,
+      active,
+      createdAt,
+    })),
+  });
+}));
+
 router.post("/accounts", requireRoles("admin"), asyncHandler(async (req, res) => {
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
   const password = typeof req.body?.password === "string" ? req.body.password : "";
@@ -224,7 +269,55 @@ router.post("/accounts", requireRoles("admin"), asyncHandler(async (req, res) =>
   if (!["admin", "editor", "reviewer"].includes(role)) throw new HttpError(400, "Choose a valid account role.");
   const user = await AdminUser.create({ email, passwordHash: await AdminUser.hashPassword(password), role });
   await writeAudit(req, "create_account", "admin_accounts", user.id, undefined, { id: user.id, email: user.email, role: user.role });
-  res.status(201).json({ id: user.id, email: user.email, role: user.role });
+  res.status(201).json({
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    active: user.active,
+    createdAt: user.createdAt,
+  });
+}));
+
+router.patch("/accounts/:id", requireRoles("admin"), asyncHandler(async (req, res) => {
+  const user = await AdminUser.findById(req.params.id).select("+tokenVersion");
+  if (!user) throw new HttpError(404, "Account not found.");
+
+  const input = req.body ?? {};
+  const hasRole = Object.prototype.hasOwnProperty.call(input, "role");
+  const hasActive = Object.prototype.hasOwnProperty.call(input, "active");
+  if (!hasRole && !hasActive) throw new HttpError(400, "Provide a role or active-state update.");
+  if (hasRole && !["admin", "editor", "reviewer"].includes(input.role)) {
+    throw new HttpError(400, "Choose a valid account role.");
+  }
+  if (hasActive && typeof input.active !== "boolean") {
+    throw new HttpError(400, "Account active state must be true or false.");
+  }
+
+  const nextRole = hasRole ? input.role : user.role;
+  const nextActive = hasActive ? input.active : user.active;
+  if (user.id === req.user.id && (nextRole !== user.role || !nextActive)) {
+    throw new HttpError(400, "You cannot change your own account access.");
+  }
+  if (nextRole === user.role && nextActive === user.active) {
+    throw new HttpError(400, "The account already has those permissions.");
+  }
+  if (user.role === "admin" && user.active && (nextRole !== "admin" || !nextActive)) {
+    const remainingAdmins = await AdminUser.countDocuments({
+      role: "admin",
+      active: true,
+      _id: { $ne: user._id },
+    });
+    if (remainingAdmins === 0) throw new HttpError(409, "At least one active administrator account must remain.");
+  }
+
+  const before = { id: user.id, email: user.email, role: user.role, active: user.active };
+  user.role = nextRole;
+  user.active = nextActive;
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+  await user.save();
+  const after = { id: user.id, email: user.email, role: user.role, active: user.active };
+  await writeAudit(req, "update_account", "admin_accounts", user.id, before, after);
+  res.json({ ...after, createdAt: user.createdAt });
 }));
 
 router.get("/:resource", requireRoles("admin", "editor", "reviewer"), asyncHandler(async (req, res) => {
@@ -234,7 +327,7 @@ router.get("/:resource", requireRoles("admin", "editor", "reviewer"), asyncHandl
   const filter = {};
   if (["Unverified", "Verified", "Rejected", "Expired"].includes(req.query.status)) filter.status = req.query.status;
   const [data, total] = await Promise.all([
-    Model.find(filter).sort({ updatedAt: -1 }).skip((page - 1) * limit).limit(limit),
+    Model.find(filter).sort({ updatedAt: -1, _id: 1 }).skip((page - 1) * limit).limit(limit),
     Model.countDocuments(filter),
   ]);
   res.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
@@ -244,6 +337,7 @@ router.post("/:resource", ...editableRoles, asyncHandler(async (req, res) => {
   const Model = getModel(req.params.resource);
   const input = cleanInput(req.body, { creating: req.params.resource !== "sources" });
   await validateVillageReference(req.params.resource, input);
+  await validateNewsImageReferences(req.params.resource, input);
   const record = new Model(input);
   await record.validate();
   await record.save();
@@ -294,18 +388,25 @@ router.patch("/:resource/:id", ...editableRoles, asyncHandler(async (req, res) =
   const before = safeSnapshot(record);
   const patch = cleanInput(req.body);
   await validateVillageReference(req.params.resource, patch);
+  await validateNewsImageReferences(req.params.resource, patch, record);
   for (const [key, value] of Object.entries(patch)) {
     if (!record.schema.path(key)) throw new HttpError(400, `Unknown field: ${key}`);
     record.set(key, value);
   }
-  if (Object.keys(patch).some((key) => key === "coordinates" || key.startsWith("coordinates."))) {
+  const coordinateSensitiveCentreFields = new Set(["address", "village", "mandal", "district"]);
+  if (
+    Object.keys(patch).some((key) => key === "coordinates" || key.startsWith("coordinates."))
+    || (req.params.resource === "centres" && Object.keys(patch).some((key) => coordinateSensitiveCentreFields.has(key)))
+  ) {
     if (record.coordinates) {
       record.coordinates.status = "Unverified";
       record.coordinates.verifiedAt = undefined;
       record.coordinates.verifiedBy = undefined;
     }
   }
-  if (resetVerificationOnEdit.has(req.params.resource) && Object.keys(patch).length > 0) {
+  const centreContentChanged = req.params.resource === "centres"
+    && Object.keys(patch).some((key) => key !== "active");
+  if ((resetVerificationOnEdit.has(req.params.resource) || centreContentChanged) && Object.keys(patch).length > 0) {
     record.status = "Unverified";
     record.verifiedAt = undefined;
   }
@@ -401,7 +502,16 @@ router.delete("/:resource/:id", ...editableRoles, asyncHandler(async (req, res) 
   const record = await Model.findById(req.params.id);
   if (!record) throw new HttpError(404, "Record not found.");
   const before = safeSnapshot(record);
+  const imageIds = req.params.resource === "news-events"
+    ? [
+      ...(record.imageIds ?? []).map((imageId) => imageId.toString()),
+      ...(record.featuredImageId ? [record.featuredImageId.toString()] : []),
+    ]
+    : [];
   await record.deleteOne();
+  if (imageIds.length) {
+    await removeUnreferencedNewsImages(imageIds, newsImageStorageDirectory(req.app.locals.config));
+  }
   await writeAudit(req, "delete", req.params.resource, record.id, before, undefined, req.body?.reason);
   res.status(204).end();
 }));

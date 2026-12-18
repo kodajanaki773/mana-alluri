@@ -8,6 +8,7 @@ import {
 } from "../i18n/communitySupport";
 import { communitySupportService, type CommunityCategory, type CommunitySupportRecord } from "../services/communitySupportService";
 import { getAlluriMandalOptions } from "../data/mandalOptions";
+import { usePortalDataRevision } from "../services/liveUpdates";
 
 const categoryIds: CommunityCategory[] = [
   "groups", "schemes", "skills", "entrepreneurship", "jobs", "scholarships",
@@ -17,6 +18,7 @@ const categoryIds: CommunityCategory[] = [
 const audienceIds: CommunityAudienceId[] = ["women", "youth", "seniors", "disability"];
 
 export default function CommunitySupportPage({ language }: { language: CommunityLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const copy = communitySupportCopy[language];
   const [audience, setAudience] = useState<CommunityAudienceId>("women");
   const [search, setSearch] = useState("");
@@ -33,7 +35,7 @@ export default function CommunitySupportPage({ language }: { language: Community
       .then((items) => { if (active) setRecords(items); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [search, category, mandal]);
+  }, [search, category, mandal, dataRevision]);
   const mandalOptions = useMemo(
     () => getAlluriMandalOptions(records.map((record) => record.mandal)),
     [records],

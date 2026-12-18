@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, MapPin, Phone, Siren, X } from "lucide-react";
 import { emergencyContactsCopy, type EmergencyCategoryId, type EmergencyLanguage } from "../i18n/emergencyContacts";
 import { emergencyContactService, type EmergencyContactRecord } from "../services/emergencyContactService";
+import { usePortalDataRevision } from "../services/liveUpdates";
 
 const categories: EmergencyCategoryId[] = [
   "national",
@@ -25,6 +26,7 @@ const categories: EmergencyCategoryId[] = [
 type Coordinates = { latitude: number; longitude: number };
 
 export default function EmergencyContactsPage({ language }: { language: EmergencyLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const copy = emergencyContactsCopy[language];
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<EmergencyCategoryId | "all">("all");
@@ -57,7 +59,7 @@ export default function EmergencyContactsPage({ language }: { language: Emergenc
     return () => {
       active = false;
     };
-  }, [search, category]);
+  }, [search, category, dataRevision]);
 
   useEffect(() => {
     if (!sosOpen) return;

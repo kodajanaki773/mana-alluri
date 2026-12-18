@@ -9,6 +9,7 @@ import {
 import { getAlluriMandalOptions } from "../data/mandalOptions";
 import { educationCopy, type EducationLanguage } from "../i18n/education";
 import { educationService } from "../services/educationService";
+import { usePortalDataRevision } from "../services/liveUpdates";
 
 const institutionIcons = { schools: School, colleges: GraduationCap, hostels: Library };
 type EducationDetail =
@@ -16,6 +17,7 @@ type EducationDetail =
   | { kind: "scholarship"; record: ScholarshipRecord };
 
 export default function EducationPage({ language }: { language: EducationLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const copy = educationCopy[language];
   const [category, setCategory] = useState<EducationCategory>("schools");
   const [mandal, setMandal] = useState("");
@@ -40,7 +42,7 @@ export default function EducationPage({ language }: { language: EducationLanguag
         if (active) setLoadState("error");
       });
     return () => { active = false; };
-  }, []);
+  }, [dataRevision]);
 
   useEffect(() => {
     if (!detail) return;

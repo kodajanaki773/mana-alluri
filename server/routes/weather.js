@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 import { asyncHandler, HttpError } from "../lib/http.js";
 import { Village, WeatherCache } from "../models/index.js";
 import { createOpenMeteoProvider } from "../services/openMeteo.js";
+import { createReverseGeocoder } from "../services/reverseGeocode.js";
 
 const requestLimit = rateLimit({
   windowMs: 60 * 1000,
@@ -23,18 +24,22 @@ function parseCoordinate(value, minimum, maximum, name) {
   return coordinate;
 }
 
-export function createWeatherRouter(provider = createOpenMeteoProvider(), cacheModel = WeatherCache) {
+export function createWeatherRouter(
+  provider = createOpenMeteoProvider(),
+  cacheModel = WeatherCache,
+  reverseGeocode = createReverseGeocoder(),
+) {
   const router = Router();
   router.use(requestLimit);
 
-  async function getCachedForecast(latitude, longitude) {
+  async function getCachedForecast(latitude, longitude, forceRefresh = false) {
     const key = `${latitude.toFixed(4)}:${longitude.toFixed(4)}`;
-    if (cacheModel?.db?.readyState === 1) {
+    if (!forceRefresh && cacheModel?.db?.readyState === 1) {
       const cached = await cacheModel.findOne({ key, expiresAt: { $gt: new Date() } }).lean();
       if (cached?.forecast) return cached.forecast;
     }
 
-    const forecast = await provider.getForecast(latitude, longitude);
+    const forecast = await provider.getForecast(latitude, longitude, { forceRefresh });
     if (cacheModel?.db?.readyState === 1) {
       const fetchedAt = new Date(forecast.fetchedAt);
       await cacheModel.findOneAndUpdate(
@@ -47,13 +52,13 @@ export function createWeatherRouter(provider = createOpenMeteoProvider(), cacheM
           fetchedAt,
           expiresAt: new Date(fetchedAt.getTime() + 15 * 60 * 1000),
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
       );
     }
     return forecast;
   }
 
-  async function sendForecast(req, res, { allowVillage = false } = {}) {
+  async function sendForecast(req, res, { allowVillage = false, forceRefresh = false } = {}) {
     let latitude;
     let longitude;
     let location;
@@ -80,7 +85,7 @@ export function createWeatherRouter(provider = createOpenMeteoProvider(), cacheM
       latitude = parseCoordinate(req.query.latitude, -90, 90, "latitude");
       longitude = parseCoordinate(req.query.longitude, -180, 180, "longitude");
     }
-    const forecast = await getCachedForecast(latitude, longitude);
+    const forecast = await getCachedForecast(latitude, longitude, forceRefresh);
     res.json({
       source: "Open-Meteo",
       sourceUrl: "https://open-meteo.com/en/docs",
@@ -107,13 +112,42 @@ export function createWeatherRouter(provider = createOpenMeteoProvider(), cacheM
     });
   }));
 
+  router.get("/reverse", asyncHandler(async (req, res) => {
+    const latitude = parseCoordinate(req.query.latitude, -90, 90, "latitude");
+    const longitude = parseCoordinate(req.query.longitude, -180, 180, "longitude");
+    const language = typeof req.query.language === "string" ? req.query.language : "en";
+    if (!["en", "te", "hi"].includes(language)) {
+      throw new HttpError(400, "Choose a supported location-search language.");
+    }
+    const location = await reverseGeocode(latitude, longitude, language);
+    res.json({
+      source: "OpenStreetMap Nominatim",
+      data: location,
+    });
+  }));
+
   router.get("/forecast", asyncHandler(async (req, res) => {
     const latitude = parseCoordinate(req.query.latitude, -90, 90, "latitude");
     const longitude = parseCoordinate(req.query.longitude, -180, 180, "longitude");
-    await sendForecast({ query: { latitude: String(latitude), longitude: String(longitude) } }, res);
+    if (req.query.refresh !== undefined && !["true", "false"].includes(req.query.refresh)) {
+      throw new HttpError(400, "Refresh must be true or false.");
+    }
+    await sendForecast(
+      { query: { latitude: String(latitude), longitude: String(longitude) } },
+      res,
+      { forceRefresh: req.query.refresh === "true" },
+    );
   }));
 
-  router.get("/", asyncHandler(async (req, res) => sendForecast(req, res, { allowVillage: true })));
+  router.get("/", asyncHandler(async (req, res) => {
+    if (req.query.refresh !== undefined && !["true", "false"].includes(req.query.refresh)) {
+      throw new HttpError(400, "Refresh must be true or false.");
+    }
+    await sendForecast(req, res, {
+      allowVillage: true,
+      forceRefresh: req.query.refresh === "true",
+    });
+  }));
 
   return router;
 }

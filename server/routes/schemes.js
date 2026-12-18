@@ -4,6 +4,33 @@ import { buildPublicFilter, parsePagination } from "../lib/query.js";
 import { asyncHandler, HttpError } from "../lib/http.js";
 
 const router = Router();
+const categories = new Set([
+  "Agriculture",
+  "Education",
+  "Healthcare",
+  "Tribal Welfare",
+  "Women Welfare",
+  "Pension",
+  "Housing",
+  "Employment and Skill Development",
+  "Health",
+  "Women and Child",
+  "Financial Inclusion",
+  "Entrepreneurship",
+  "Employment",
+  "Social Security",
+  "Rural Development",
+]);
+const beneficiaries = new Set([
+  "Farmers",
+  "Students",
+  "Women",
+  "Tribal Communities",
+  "Senior Citizens",
+  "Disabled Persons",
+  "General Public",
+]);
+const searchFields = ["name", "description", "category", "department", "beneficiaries", "keywords"];
 
 function publicScheme(record) {
   const { _id, __v, ...scheme } = record;
@@ -12,9 +39,17 @@ function publicScheme(record) {
 
 router.get("/", asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
-  const filter = buildPublicFilter(req.query, ["name", "description", "category", "department"]);
+  const filter = buildPublicFilter(req.query, searchFields);
   const category = typeof req.query.category === "string" ? req.query.category.trim().slice(0, 100) : "";
-  if (category && category !== "All") filter.category = category;
+  const beneficiary = typeof req.query.beneficiary === "string" ? req.query.beneficiary.trim().slice(0, 100) : "";
+  if (category && category !== "All") {
+    if (!categories.has(category)) throw new HttpError(400, "The selected scheme category is not supported.");
+    filter.category = category;
+  }
+  if (beneficiary) {
+    if (!beneficiaries.has(beneficiary)) throw new HttpError(400, "The selected beneficiary group is not supported.");
+    filter.beneficiaries = beneficiary;
+  }
 
   const [records, total] = await Promise.all([
     Scheme.find(filter).sort({ name: 1, _id: 1 }).skip(skip).limit(limit).lean(),
@@ -28,6 +63,7 @@ router.get("/", asyncHandler(async (req, res) => {
 
 router.get("/:id", asyncHandler(async (req, res) => {
   const id = req.params.id.trim().toLowerCase();
+  if (!/^[a-z0-9-]{1,120}$/.test(id)) throw new HttpError(400, "The scheme identifier is invalid.");
   const record = await Scheme.findOne({ slug: id, status: "Verified" }).lean();
   if (!record) throw new HttpError(404, "Scheme information is unavailable. Please visit the official website.");
   res.json(publicScheme(record));

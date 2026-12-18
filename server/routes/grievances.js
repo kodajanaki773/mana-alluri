@@ -55,7 +55,9 @@ function publicGrievance(record) {
     reference: value.reference,
     category: value.category,
     title: value.title || value.description?.slice(0, 120) || "",
+    ...(value.district ? { district: value.district } : {}),
     mandal: value.mandal,
+    ...(value.gramPanchayat ? { gramPanchayat: value.gramPanchayat } : {}),
     village: value.village,
     description: value.description,
     ...(value.department ? { department: value.department } : {}),
@@ -86,7 +88,9 @@ router.post("/", submitLimit, upload.array("images", 3), asyncHandler(async (req
   if (!allowedCategories.includes(category)) throw new HttpError(400, "Choose a valid complaint category.");
   const description = readText(req.body?.description, "Description", 2000);
   const title = readText(req.body?.title ?? description.slice(0, 120), "Title", 120);
+  const district = readText(req.body?.district, "District", 100, { required: false });
   const mandal = readText(req.body?.mandal, "Mandal", 100);
+  const gramPanchayat = readText(req.body?.gramPanchayat, "Gram Panchayat", 120, { required: false });
   const village = readText(req.body?.village, "Village", 100);
   const reporterName = readText(req.body?.reporterName, "Name", 100, { required: false });
   const contact = readText(req.body?.contact, "Contact details", 30, { required: false });
@@ -103,7 +107,9 @@ router.post("/", submitLimit, upload.array("images", 3), asyncHandler(async (req
     reference,
     category,
     title,
+    ...(district ? { district } : {}),
     mandal,
+    ...(gramPanchayat ? { gramPanchayat } : {}),
     village,
     description,
     ...(reporterName ? { reporterName } : {}),
@@ -135,6 +141,10 @@ router.get("/:reference/history", trackingLimit, asyncHandler(async (req, res) =
   res.json({
     reference: grievance.reference,
     status: grievance.status,
+    ...(grievance.district ? { district: grievance.district } : {}),
+    mandal: grievance.mandal,
+    ...(grievance.gramPanchayat ? { gramPanchayat: grievance.gramPanchayat } : {}),
+    village: grievance.village,
     submittedAt: grievance.createdAt,
     statusHistory: (grievance.statusHistory ?? []).map(({ status, message, createdAt }) => ({ status, message, createdAt })),
   });

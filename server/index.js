@@ -9,7 +9,7 @@ async function main() {
 
   const app = createApp(config);
   const server = app.listen(config.port, () => {
-    console.log(`Skills & Employment API listening on port ${config.port}.`);
+    console.log(`Mana Alluri API listening on port ${config.port}.`);
   });
   startMaintenanceJobs({ enabled: config.enableLinkChecks });
 

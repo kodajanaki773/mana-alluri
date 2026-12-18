@@ -2,6 +2,7 @@ export function sanitizePublicRecord(resource, record) {
   const result = { ...record, id: record.id ?? record._id?.toString(), _id: undefined };
   if (resource !== "centres" && resource !== "villages") return result;
 
+  if (resource === "centres") delete result.active;
   const coordinates = result.coordinates;
   const validCoordinates =
     coordinates?.status === "Verified" &&

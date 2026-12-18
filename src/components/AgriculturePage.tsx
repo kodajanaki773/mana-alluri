@@ -3,6 +3,7 @@ import { CloudSun, ExternalLink, RefreshCw, Search, Sprout, Wheat } from "lucide
 import { agricultureCopy, type AgricultureLanguage } from "../i18n/agriculture";
 import { agricultureService, type AgricultureCategory, type AgricultureRecord } from "../services/agricultureService";
 import { getAlluriMandalOptions } from "../data/mandalOptions";
+import { usePortalDataRevision } from "../services/liveUpdates";
 
 const categories: AgricultureCategory[] = [
   "schemes", "advisory", "irrigation", "soil", "inputs", "training",
@@ -10,6 +11,7 @@ const categories: AgricultureCategory[] = [
 ];
 
 export default function AgriculturePage({ language }: { language: AgricultureLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const copy = agricultureCopy[language];
   const [search, setSearch] = useState("");
   const [crop, setCrop] = useState("");
@@ -17,16 +19,25 @@ export default function AgriculturePage({ language }: { language: AgricultureLan
   const [category, setCategory] = useState<AgricultureCategory | "all">("all");
   const [records, setRecords] = useState<AgricultureRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [refreshCount, setRefreshCount] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadError(false);
     agricultureService.search({ search, crop, mandal, category })
       .then((items) => { if (active) setRecords(items); })
+      .catch((error: unknown) => {
+        console.error("Could not load verified agriculture records", error);
+        if (active) {
+          setRecords([]);
+          setLoadError(true);
+        }
+      })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [search, crop, mandal, category, refreshCount]);
+  }, [search, crop, mandal, category, refreshCount, dataRevision]);
 
   const refresh = () => setRefreshCount((value) => value + 1);
   const mandalOptions = useMemo(
@@ -129,7 +140,7 @@ export default function AgriculturePage({ language }: { language: AgricultureLan
       ) : (
         <section className="agriculture-unavailable" role="status">
           <h2>{copy.announcements}</h2>
-          <p>{copy.unavailable}</p>
+          <p>{loadError ? copy.unavailable : copy.unavailable}</p>
           <p>{copy.noUnverifiedPrices}</p>
           <p>{copy.departmentNotice}</p>
           <p>{copy.weatherNotice}</p>

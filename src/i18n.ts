@@ -75,6 +75,11 @@ export interface Translation {
   savedResources: string;
   collection: string;
   savedHint: string;
+  savedLoading: string;
+  savedLoadError: string;
+  savedUnavailable: string;
+  savedEmpty: string;
+  retry: string;
   readAloud: string;
   stopReading: string;
   voiceUnavailable: string;
@@ -121,7 +126,7 @@ export const translations: Record<Language, Translation> = {
     explore:"వర్గాల ద్వారా చూడండి", whereHelp:"ఏ సహాయం కావాలి?", viewAll:"అన్ని వర్గాలు",
     suggested:"ధృవీకరించిన వనరులు", popular:"వనరుల రికార్డులు", resources:"వనరులు",
     sourceStatus:"మూల స్థితి", notVerified:"ఇంకా నిర్ధారించలేదు", lastVerified:"చివరిగా నిర్ధారించిన తేదీ",
-    savedResources:"సేవ్ చేసిన సేవలు", collection:"మీ జాబితా", savedHint:"సేవ్ చేసిన అంశాలు ఈ బ్రౌజర్‌లో మాత్రమే ఉంటాయి; ఖాతాతో సమకాలీకరించబడవు.",
+    savedResources:"సేవ్ చేసిన సేవలు", collection:"మీ జాబితా", savedHint:"సేవ్ చేసిన అంశాల ఐడీలు ఈ బ్రౌజర్‌లో ఉంటాయి; తాజా సమాచారం సర్వర్ నుంచి లోడ్ అవుతుంది.", savedLoading:"సేవ్ చేసిన అంశాలను లోడ్ చేస్తోంది...", savedLoadError:"సేవ్ చేసిన అంశాలను లోడ్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.", savedUnavailable:"కొన్ని అంశాలు ఇకపై ధృవీకరించబడిన రికార్డులుగా అందుబాటులో లేవు.", savedEmpty:"ఇంకా వనరులు సేవ్ చేయలేదు.", retry:"మళ్లీ ప్రయత్నించండి",
     readAloud:"చదివి వినిపించు", stopReading:"ఆపండి", voiceUnavailable:"ఈ భాషకు వాయిస్ అందుబాటులో లేదు. చదవడానికి పాఠం క్రింద ఉంది.",
     voiceStarted:"చదవడం మొదలైంది", voiceStopped:"చదవడం ఆగింది",
     locationView:"ప్రాంత వివరణ", mapDataUnavailable:"ధృవీకరించిన మ్యాప్ డేటా అందుబాటులో లేదు", mapHint:"ధృవీకరించిన ప్రదేశాలు అందుబాటులో లేవు.",
@@ -153,7 +158,7 @@ export const translations: Record<Language, Translation> = {
     explore:"EXPLORE BY CATEGORY", whereHelp:"Where can we help?", viewAll:"View all categories",
     suggested:"VERIFIED RESOURCES", popular:"Resource records", resources:"Resources",
     sourceStatus:"Source status", notVerified:"Not yet verified", lastVerified:"Last verified",
-    savedResources:"Saved resources", collection:"YOUR COLLECTION", savedHint:"Saved items stay in this browser and are not synced to an account.",
+    savedResources:"Saved resources", collection:"YOUR COLLECTION", savedHint:"Saved item IDs stay in this browser; current record details are loaded from the server.", savedLoading:"Loading saved resources…", savedLoadError:"Saved resources could not be loaded. Please try again.", savedUnavailable:"Some saved items are no longer available as verified records.", savedEmpty:"No resources have been saved yet.", retry:"Retry",
     readAloud:"Read aloud", stopReading:"Stop", voiceUnavailable:"No voice is available for this language. The text is shown below.",
     voiceStarted:"Reading started", voiceStopped:"Reading stopped", locationView:"LOCATION VIEW", mapDataUnavailable:"Verified map data is unavailable",
     mapHint:"Verified places are not available.", loading:"Loading…", back:"Back", skipToContent:"Skip to main content",
@@ -184,7 +189,7 @@ export const translations: Record<Language, Translation> = {
     explore:"श्रेणी से खोजें", whereHelp:"हम कहाँ मदद कर सकते हैं?", viewAll:"सभी श्रेणियाँ",
     suggested:"सत्यापित संसाधन", popular:"संसाधन रिकॉर्ड", resources:"संसाधन",
     sourceStatus:"स्रोत स्थिति", notVerified:"अभी सत्यापित नहीं", lastVerified:"अंतिम सत्यापन",
-    savedResources:"सहेजे गए संसाधन", collection:"आपकी सूची", savedHint:"सहेजे गए आइटम इसी ब्राउज़र में रहते हैं और खाते के साथ सिंक नहीं होते।",
+    savedResources:"सहेजे गए संसाधन", collection:"आपकी सूची", savedHint:"सहेजे गए आइटम की आईडी इसी ब्राउज़र में रहती हैं; नवीनतम विवरण सर्वर से लोड होते हैं।", savedLoading:"सहेजे गए संसाधन लोड हो रहे हैं...", savedLoadError:"सहेजे गए संसाधन लोड नहीं हो सके। फिर से प्रयास करें।", savedUnavailable:"कुछ सहेजे गए आइटम अब सत्यापित रिकॉर्ड के रूप में उपलब्ध नहीं हैं।", savedEmpty:"अभी तक कोई संसाधन सहेजा नहीं गया है।", retry:"फिर प्रयास करें",
     readAloud:"आवाज़ में पढ़ें", stopReading:"रोकें", voiceUnavailable:"इस भाषा के लिए आवाज उपलब्ध नहीं है। पाठ नीचे दिया गया है।",
     voiceStarted:"पढ़ना शुरू हुआ", voiceStopped:"पढ़ना रुका", locationView:"स्थान दृश्य", mapDataUnavailable:"सत्यापित मानचित्र डेटा उपलब्ध नहीं है",
     mapHint:"सत्यापित स्थान उपलब्ध नहीं हैं।", loading:"लोड हो रहा है…", back:"पीछे", skipToContent:"मुख्य सामग्री पर जाएँ",

@@ -4,6 +4,7 @@ import { ExternalLink, RefreshCw, Search } from "lucide-react";
 import { centreService, type CentreRecord } from "../services/centreService";
 import { tribalSupportCopy, type TribalLanguage } from "../i18n/tribalSupport";
 import { digitalHelpCentresText } from "../i18n/digitalHelpCentres";
+import { usePortalDataRevision } from "../services/liveUpdates";
 
 const districtName = "Alluri Sitharama Raju";
 const localeByLanguage: Record<TribalLanguage, string> = {
@@ -26,6 +27,7 @@ function isMappable(centre: CentreRecord) {
 }
 
 export default function TribalSupportPage({ language }: { language: TribalLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const copy = tribalSupportCopy[language];
   const centreText = digitalHelpCentresText[language];
   const [centres, setCentres] = useState<CentreRecord[]>([]);
@@ -50,11 +52,7 @@ export default function TribalSupportPage({ language }: { language: TribalLangua
 
   useEffect(() => {
     void loadCentres();
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === "visible") void loadCentres();
-    }, 60_000);
-    return () => window.clearInterval(intervalId);
-  }, [loadCentres]);
+  }, [loadCentres, dataRevision]);
 
   const filteredCentres = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();

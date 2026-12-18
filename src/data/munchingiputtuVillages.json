@@ -1,5 +1,5 @@
 {
-  "entriesProvided": 325,
+  "entriesProvided": 326,
   "entries": [
     {"slNo": 1, "name": "A.Kotturu", "lgdCode": "583553"},
     {"slNo": 2, "name": "Adalaputtu", "lgdCode": "583375"},
@@ -325,6 +325,7 @@
     {"slNo": 322, "name": "Vuppacheruvu", "lgdCode": "583494"},
     {"slNo": 323, "name": "Vurikigummi", "lgdCode": "583358"},
     {"slNo": 324, "name": "Yedukondalabanda", "lgdCode": "583385"},
-    {"slNo": 325, "name": "Yenugurai", "lgdCode": "583477"}
+    {"slNo": 325, "name": "Vandanapalli"},
+    {"slNo": 326, "name": "Yenugurai", "lgdCode": "583477"}
   ]
 }

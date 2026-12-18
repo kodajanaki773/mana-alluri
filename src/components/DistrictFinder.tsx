@@ -6,6 +6,7 @@ import { CheckCircle2, Crosshair, ExternalLink, MapPin, RefreshCw, Search } from
 import type { DistrictLanguage } from "../i18n/district";
 import { centreFinderText } from "../i18n/centres";
 import { centreService, type CentreRecord } from "../services/centreService";
+import { usePortalDataRevision } from "../services/liveUpdates";
 import VillageLocationDialog from "./VillageLocationDialog";
 import { alluriDistrictName, alluriMandals } from "../data/alluriMandals";
 import ananthagiriVillages from "../data/ananthagiriVillages.json";
@@ -18,6 +19,7 @@ import hukumpetaVillagesData from "../data/hukumpetaVillages.json";
 import paderuVillages from "../data/paderuVillages";
 import pedaBayaluVillages from "../data/pedaBayaluVillages";
 import dumbrigudaVillages from "../data/dumbrigudaVillages";
+import koyyuruVillagesData from "../data/koyyuruVillages.json";
 
 type Position = { latitude: number; longitude: number };
 type VillageMapRequest = { name: string; mandal: string };
@@ -27,6 +29,7 @@ type VillageDirectoryEntry = {
   teluguName?: string;
   gramPanchayat?: string;
   lgdCode?: string | null;
+  villageCode?: string;
 };
 
 type VillageDirectoryLabels = {
@@ -75,7 +78,7 @@ function VillageDirectoryTable({
               </td>
               <td>
                 <div className="village-map-cell">
-                  <span className="village-lgd-code">{village.lgdCode || "—"}</span>
+                  <span className="village-lgd-code">{village.lgdCode || village.villageCode || "—"}</span>
                   <button
                     className="village-map-trigger"
                     type="button"
@@ -147,7 +150,7 @@ function MapViewport({ centres, position }: { centres: CentreRecord[]; position:
       );
       map.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
     } else {
-      map.setView([0, 0], 2);
+      map.setView([18.07776, 82.66037], 10);
     }
   }, [centres, map, position]);
 
@@ -162,6 +165,7 @@ const markerIcon = L.divIcon({
 });
 
 export default function DistrictFinder({ language }: { language: DistrictLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const [searchParams] = useSearchParams();
   const requestedDirectoryQuery = searchParams.get("q") ?? "";
   const initialDirectoryQuery = alluriMandals.some((mandal) =>
@@ -182,6 +186,7 @@ export default function DistrictFinder({ language }: { language: DistrictLanguag
   const [paderuVillageQuery, setPaderuVillageQuery] = useState(initialDirectoryQuery);
   const [pedaBayaluVillageQuery, setPedaBayaluVillageQuery] = useState(initialDirectoryQuery);
   const [dumbrigudaVillageQuery, setDumbrigudaVillageQuery] = useState(initialDirectoryQuery);
+  const [koyyuruVillageQuery, setKoyyuruVillageQuery] = useState(initialDirectoryQuery);
   const [villageMapRequest, setVillageMapRequest] = useState<VillageMapRequest | null>(null);
   const [selectedDistrict, setSelectedDistrict] = useState("");
   const [selectedMandal, setSelectedMandal] = useState("");
@@ -200,6 +205,7 @@ export default function DistrictFinder({ language }: { language: DistrictLanguag
     setPaderuVillageQuery(initialDirectoryQuery);
     setPedaBayaluVillageQuery(initialDirectoryQuery);
     setDumbrigudaVillageQuery(initialDirectoryQuery);
+    setKoyyuruVillageQuery(initialDirectoryQuery);
   }, [initialDirectoryQuery]);
 
   const text = centreFinderText[language];
@@ -225,7 +231,7 @@ export default function DistrictFinder({ language }: { language: DistrictLanguag
 
   useEffect(() => {
     void loadCentres();
-  }, [loadCentres]);
+  }, [loadCentres, dataRevision]);
 
   const availableDistricts = useMemo(
     () => Array.from(new Set([
@@ -343,9 +349,17 @@ export default function DistrictFinder({ language }: { language: DistrictLanguag
     return dumbrigudaVillages
       .map((village, index) => ({ ...village, slNo: index + 1 }))
       .filter((village) =>
-        `${village.slNo} ${village.name} ${village.teluguName}`.toLocaleLowerCase().includes(normalizedQuery),
+        `${village.slNo} ${village.name} ${village.villageCode}`.toLocaleLowerCase().includes(normalizedQuery),
       );
   }, [dumbrigudaVillageQuery]);
+
+  const filteredKoyyuruVillages = useMemo(() => {
+    const normalizedQuery = koyyuruVillageQuery.trim().toLocaleLowerCase();
+    return koyyuruVillagesData.entries
+      .filter((village) =>
+        `${village.slNo} ${village.name}`.toLocaleLowerCase().includes(normalizedQuery),
+      );
+  }, [koyyuruVillageQuery]);
 
   const mandalOptions = useMemo(() => {
     const options = new Map<string, { value: string; label: string }>();
@@ -744,7 +758,7 @@ export default function DistrictFinder({ language }: { language: DistrictLanguag
         {filteredPedaBayaluVillages.length > 0 ? (
           <VillageDirectoryTable
             rows={filteredPedaBayaluVillages}
-            mandal="Peda Bayalu"
+            mandal="Pedabayalu"
             labels={text}
             onShowMap={openVillageMap}
           />
@@ -784,6 +798,42 @@ export default function DistrictFinder({ language }: { language: DistrictLanguag
           />
         ) : (
           <p className="district-village-empty">{text.dumbrigudaVillageNoMatches}</p>
+        )}
+      </section>
+
+      <section className="district-village-section" aria-labelledby="koyyuru-villages-heading">
+        <div className="district-village-heading">
+          <div>
+            <h2 id="koyyuru-villages-heading">{text.koyyuruVillageListTitle}</h2>
+            <p>{text.koyyuruVillageListDescription}</p>
+          </div>
+          <span>{koyyuruVillagesData.entriesProvided} {text.villageEntries}</span>
+        </div>
+        <p className="district-village-provenance">
+          {text.koyyuruVillageListProvenance}
+        </p>
+        <div className="district-village-search">
+          <Search aria-hidden="true" />
+          <input
+            type="search"
+            value={koyyuruVillageQuery}
+            onChange={(event) => setKoyyuruVillageQuery(event.target.value)}
+            placeholder={text.koyyuruVillageSearch}
+            aria-label={text.koyyuruVillageSearch}
+          />
+        </div>
+        <p className="district-village-count" role="status" aria-live="polite">
+          {filteredKoyyuruVillages.length} {text.villageEntries}
+        </p>
+        {filteredKoyyuruVillages.length > 0 ? (
+          <VillageDirectoryTable
+            rows={filteredKoyyuruVillages}
+            mandal="Koyyuru"
+            labels={text}
+            onShowMap={openVillageMap}
+          />
+        ) : (
+          <p className="district-village-empty">{text.koyyuruVillageNoMatches}</p>
         )}
       </section>
 
@@ -858,7 +908,20 @@ export default function DistrictFinder({ language }: { language: DistrictLanguag
               </Marker>
             ))}
           </MapContainer>
-          ) : <div className="map-no-markers">{text.noMarkers}</div>}
+          ) : (
+            <MapContainer
+              center={[18.07776, 82.66037]}
+              zoom={10}
+              scrollWheelZoom={false}
+              aria-label="OpenStreetMap"
+            >
+              <MapViewport centres={filteredCentres} position={position} />
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+            </MapContainer>
+          )}
         </section>
 
         <section className="centre-directory" aria-labelledby="centre-results-heading">

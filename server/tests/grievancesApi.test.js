@@ -47,15 +47,25 @@ test("complaints are stored with unique references and public tracking never rev
     }),
   });
   const { server, port } = await startServer();
+  let eventReader;
 
   try {
+    const eventResponse = await fetch(`http://127.0.0.1:${port}/api/events`);
+    eventReader = eventResponse.body.getReader();
+    assert.equal(eventResponse.status, 200);
+    assert.match(eventResponse.headers.get("content-type"), /text\/event-stream/);
+    const connectedEvent = await eventReader.read();
+    assert.match(new TextDecoder().decode(connectedEvent.value), /event: connected/);
+
     const submission = await fetch(`http://127.0.0.1:${port}/api/grievances`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         reporterName: "Test Reporter",
         category: "Ration/Pension",
+        district: "Alluri Sitharama Raju",
         mandal: "Paderu",
+        gramPanchayat: "Example GP",
         village: "Example village",
         description: "Water supply interruption",
         contact: "+91 9876543210",
@@ -67,9 +77,13 @@ test("complaints are stored with unique references and public tracking never rev
     assert.match(receipt.message, /not been submitted to government authorities/i);
     assert.equal(stored.reporterName, "Test Reporter");
     assert.equal(stored.category, "Ration/Pension");
+    assert.equal(stored.district, "Alluri Sitharama Raju");
+    assert.equal(stored.gramPanchayat, "Example GP");
     assert.equal(stored.contact, "+91 9876543210");
     assert.equal(stored.status, "Submitted");
     assert.equal(stored.statusHistory.length, 1);
+    const changeEvent = await eventReader.read();
+    assert.match(new TextDecoder().decode(changeEvent.value), /event: data-changed/);
 
     const tracking = await fetch(`http://127.0.0.1:${port}/api/grievances/${receipt.reference.toLowerCase()}`);
     const tracked = await tracking.json();
@@ -77,6 +91,8 @@ test("complaints are stored with unique references and public tracking never rev
     assert.equal(tracked.reference, receipt.reference);
     assert.equal(tracked.status, "Submitted");
     assert.equal(tracked.title, "Water supply interruption");
+    assert.equal(tracked.district, "Alluri Sitharama Raju");
+    assert.equal(tracked.gramPanchayat, "Example GP");
     assert.equal("contact" in tracked, false);
     assert.equal("reporterName" in tracked, false);
     assert.equal(tracked.statusHistory.length, 1);
@@ -89,6 +105,7 @@ test("complaints are stored with unique references and public tracking never rev
   } finally {
     Grievance.create = originalCreate;
     Grievance.findOne = originalFindOne;
+    await eventReader?.cancel();
     await stopServer(server);
   }
 });

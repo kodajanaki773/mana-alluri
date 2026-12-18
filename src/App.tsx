@@ -1,15 +1,14 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Link, Route, Routes, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Bookmark, CloudSun, FileText, GraduationCap, HeartPulse, Landmark, MapPinned, Mic, Newspaper, Search, Sprout } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bookmark, CloudSun, FileText, GraduationCap, HeartPulse, Landmark, MapPinned, Newspaper, Search, Sprout } from "lucide-react";
 import { resourceService, type PublicResource } from "./services/resourceService";
-import { getGrievanceSubmissionCount, localGrievanceChangeEvent } from "./services/localGrievanceStore";
 import { newsEventsService, type NewsEventRecord } from "./services/newsEventsService";
 import { getInitialLanguage, servicesCatalog, translations, type Language } from "./i18n";
 import { AudioButton, SourceInfo } from "./components/shared";
-import { AlluriMitraChat, startMitraVoiceEvent } from "./components/AlluriMitraChat";
 import { alluriMandals } from "./data/alluriMandals";
 import { SiteLayout } from "./layouts/SiteLayout";
+import { connectPortalLiveUpdates, usePortalDataRevision } from "./services/liveUpdates";
 
 const DistrictFinder = lazy(() => import("./components/DistrictFinder"));
 const SchemesPage = lazy(() => import("./components/SchemesPage"));
@@ -24,6 +23,7 @@ const WeatherPage = lazy(() => import("./components/WeatherPage"));
 const HealthPage = lazy(() => import("./components/HealthPage"));
 const EmergencyContactsPage = lazy(() => import("./components/EmergencyContactsPage"));
 const NewsEventsPage = lazy(() => import("./components/NewsEventsPage"));
+const NewsEventDetailsPage = lazy(() => import("./components/NewsEventsPage").then((module) => ({ default: module.NewsEventDetailsPage })));
 const SportsTravelPage = lazy(() => import("./components/SportsTravelPage"));
 const VillagePage = lazy(() => import("./components/VillagePage"));
 const DigitalHelpCentresPage = lazy(() => import("./components/DigitalHelpCentresPage"));
@@ -55,7 +55,7 @@ function ResourceCard({ resource, saved, onSave, t, language }: { resource: Publ
   return (
     <motion.article className="resource-card" layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="resource-top">
-        <span className={`resource-badge ${resource.category.toLowerCase()}`}>{resource.category}</span>
+        <span className={`resource-badge ${resource.category.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`}>{resource.category}</span>
         <button className={`save-button ${saved ? "saved" : ""}`} type="button" aria-label={`${saved ? t.saved : t.savedResources}: ${resource.title}`} aria-pressed={saved} onClick={onSave}><Bookmark /></button>
       </div>
       <h3>{resource.title}</h3>
@@ -67,6 +67,21 @@ function ResourceCard({ resource, saved, onSave, t, language }: { resource: Publ
 }
 
 type HomeSearchMatch = { id: string; title: string; description: string; path: string };
+
+function getSavedResourceIds(): string[] {
+  try {
+    const stored = window.localStorage.getItem("mana-alluri-saved-resource-ids");
+    if (!stored) return [];
+    const parsed: unknown = JSON.parse(stored);
+    if (!Array.isArray(parsed) || !parsed.every((id) => typeof id === "string")) {
+      throw new Error("Saved resource identifiers have an invalid format.");
+    }
+    return parsed;
+  } catch (error) {
+    console.error("Could not read saved resource identifiers", error);
+    return [];
+  }
+}
 
 function getLocalSearchMatches(searchTerm: string, language: Language): HomeSearchMatch[] {
   const normalized = searchTerm.trim().toLocaleLowerCase();
@@ -92,37 +107,20 @@ function getLocalSearchMatches(searchTerm: string, language: Language): HomeSear
   ];
 }
 
-function HomePage({ language, t }: { language: Language; t: typeof translations.en }) {
+function HomePage({ language, t, savedIds, onToggleSave }: {
+  language: Language;
+  t: typeof translations.en;
+  savedIds: string[];
+  onToggleSave: (id: string) => void;
+}) {
+  const dataRevision = usePortalDataRevision();
   const [resources, setResources] = useState<PublicResource[]>([]);
   const [serviceMatches, setServiceMatches] = useState<HomeSearchMatch[]>([]);
   const [query, setQuery] = useState("");
-  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [searchState, setSearchState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [searchMessage, setSearchMessage] = useState("");
-  const [localReportCount, setLocalReportCount] = useState<number | null>(0);
   const [latestNews, setLatestNews] = useState<NewsEventRecord[]>([]);
   const liveServiceMatches = getLocalSearchMatches(query, language);
-  const toggleSaved = (id: string) => setSavedIds((current) =>
-    current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-  );
-
-  useEffect(() => {
-    const refreshLocalCount = () => {
-      try {
-        setLocalReportCount(getGrievanceSubmissionCount());
-      } catch (error) {
-        console.error("Could not read on-device grievance count", error);
-        setLocalReportCount(null);
-      }
-    };
-    refreshLocalCount();
-    window.addEventListener(localGrievanceChangeEvent, refreshLocalCount);
-    window.addEventListener("storage", refreshLocalCount);
-    return () => {
-      window.removeEventListener(localGrievanceChangeEvent, refreshLocalCount);
-      window.removeEventListener("storage", refreshLocalCount);
-    };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -133,7 +131,7 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
         if (active) setLatestNews([]);
       });
     return () => { active = false; };
-  }, []);
+  }, [dataRevision]);
 
   const runSearch = async (value: string) => {
     const searchTerm = value.trim();
@@ -156,13 +154,8 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
     } catch (error) {
       console.error("Homepage search failed", error);
       setResources([]);
-      if (localMatches.length) {
-        setSearchState("success");
-        setSearchMessage("");
-      } else {
-        setSearchState("error");
-        setSearchMessage("Search could not be completed. Please try again.");
-      }
+      setSearchState("error");
+      setSearchMessage("Verified resource search could not be completed. Matching service shortcuts are shown below.");
     }
   };
 
@@ -179,8 +172,6 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
     setServiceMatches([]);
   };
 
-  const startVoiceInput = () => window.dispatchEvent(new Event(startMitraVoiceEvent));
-
   return (
     <main className="home-page" id="main-content">
       <section className="home-hero" id="find" aria-labelledby="home-heading">
@@ -195,10 +186,6 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
             <div className="home-search-field"><Search aria-hidden="true" /><input id="homepage-search" type="search" value={query} onChange={(event) => onSearchInput(event.target.value)} placeholder={t.searchPlaceholder} /></div>
             <button type="submit" disabled={searchState === "loading"}>{searchState === "loading" ? t.loading : t.search} <Search aria-hidden="true" /></button>
           </form>
-          <div className="hero-actions">
-            <button className="speak-ask-button" type="button" onClick={startVoiceInput}><Mic aria-hidden="true" /><span>{t.speakAsk}</span><span className="voice-waveform" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></button>
-            <AudioButton text={`${t.headline}. ${t.subtitle}`} language={language} playLabel={t.readAloud} stopLabel={t.stopReading} unavailableLabel={t.voiceUnavailable} />
-          </div>
         </div>
       </section>
 
@@ -206,7 +193,7 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
         <section className="home-search-results" aria-live="polite" aria-label="Search results">
           {searchState === "loading" && <p role="status">Searching services and verified resources…</p>}
           {searchState === "error" && <p className="home-search-error" role="alert">{searchMessage}</p>}
-          {(searchState === "success" || searchState === "idle" || searchState === "loading") && (
+          {(searchState === "success" || searchState === "idle" || searchState === "loading" || searchState === "error") && (
             <>
               {(searchState === "success" ? serviceMatches : liveServiceMatches).map((service) => (
                 <Link className="home-search-result" key={`${service.id}-${service.path}`} to={service.path}>
@@ -214,7 +201,7 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
                 </Link>
               ))}
               {searchState === "success" && resources.map((resource) => (
-                <ResourceCard key={resource.id} resource={resource} saved={savedIds.includes(resource.id)} onSave={() => toggleSaved(resource.id)} t={t} language={language} />
+                <ResourceCard key={resource.id} resource={resource} saved={savedIds.includes(resource.id)} onSave={() => onToggleSave(resource.id)} t={t} language={language} />
               ))}
               {searchState === "success" && serviceMatches.length === 0 && resources.length === 0 && <p className="home-search-empty">No matching services or verified resource records were found. Try a different search or choose a service below.</p>}
             </>
@@ -246,7 +233,7 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
         <div className="home-statistics">
           <span>{language === "te" ? "సేవా విభాగాలు:" : "Service categories:"} <strong>8</strong></span>
           <span>{language === "te" ? "జాబితాలోని మండలాలు:" : "Mandal names listed:"} <strong>11 · {language === "te" ? "ధృవీకరించలేదు" : "unverified"}</strong></span>
-          <span>{language === "te" ? "ఈ బ్రౌజర్ నుంచి ఫిర్యాదులు:" : "Reports submitted from this browser:"} <strong>{localReportCount ?? (language === "te" ? "అందుబాటులో లేదు" : "Unavailable")}</strong></span>
+          <Link to="/my-village#report-problem">{language === "te" ? "ఫిర్యాదును నమోదు చేయండి లేదా ట్రాక్ చేయండి" : language === "hi" ? "शिकायत दर्ज करें या ट्रैक करें" : "Submit or track a complaint"} <ArrowRight aria-hidden="true" /></Link>
         </div>
       </section>
 
@@ -254,11 +241,50 @@ function HomePage({ language, t }: { language: Language; t: typeof translations.
   );
 }
 
-function SavedPageContent({ t }: { t: typeof translations.en }) {
+function SavedPageContent({ t, language, savedIds, onToggleSave }: {
+  t: typeof translations.en;
+  language: Language;
+  savedIds: string[];
+  onToggleSave: (id: string) => void;
+}) {
+  const dataRevision = usePortalDataRevision();
+  const [resources, setResources] = useState<PublicResource[]>([]);
+  const [unavailableCount, setUnavailableCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(false);
+    void resourceService.getByIds(savedIds)
+      .then((result) => {
+        if (!active) return;
+        setResources(result.resources);
+        setUnavailableCount(result.unavailableCount);
+      })
+      .catch((loadError: unknown) => {
+        console.error("Saved resources could not be loaded", loadError);
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [savedIds, retry, dataRevision]);
+
   return (
     <main className="saved-section" id="main-content">
       <div className="section-heading compact"><div><p className="section-kicker">{t.collection}</p><h2>{t.savedResources}</h2></div></div>
       <p className="empty-saved">{t.savedHint}</p>
+      {loading && <p role="status">{t.savedLoading}</p>}
+      {error && <div role="alert"><p>{t.savedLoadError}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>{t.retry}</button></div>}
+      {!loading && !error && unavailableCount > 0 && <p role="status">{t.savedUnavailable}</p>}
+      {!loading && !error && resources.map((resource) => (
+        <ResourceCard key={resource.id} resource={resource} saved t={t} language={language} onSave={() => onToggleSave(resource.id)} />
+      ))}
+      {!loading && !error && savedIds.length === 0 && <p className="empty-saved">{t.savedEmpty}</p>}
     </main>
   );
 }
@@ -309,20 +335,37 @@ const CategoriesPage = lazy(async () => ({ default: CategoriesPageContent }));
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [savedIds, setSavedIds] = useState<string[]>(getSavedResourceIds);
   const t = translations[language];
+
+  useEffect(() => connectPortalLiveUpdates(), []);
 
   useEffect(() => {
     localStorage.setItem("seva-language", language);
     document.documentElement.lang = language;
   }, [language]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem("mana-alluri-saved-resource-ids", JSON.stringify(savedIds));
+    } catch (error) {
+      console.error("Could not save resource identifiers", error);
+    }
+  }, [savedIds]);
+
+  const toggleSaved = (id: string) => {
+    setSavedIds((current) => current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id]);
+  };
+
   return (
     <SiteLayout language={language} setLanguage={setLanguage} t={t}>
       <Suspense fallback={<main className="saved-section"><p className="empty-saved">{t.loading}</p></main>}>
         <Routes>
-          <Route path="/" element={<HomePage language={language} t={t} />} />
+          <Route path="/" element={<HomePage language={language} t={t} savedIds={savedIds} onToggleSave={toggleSaved} />} />
           <Route path="/categories" element={<CategoriesPage t={t} />} />
-          <Route path="/saved" element={<SavedPage t={t} />} />
+          <Route path="/saved" element={<SavedPage language={language} t={t} savedIds={savedIds} onToggleSave={toggleSaved} />} />
           <Route path="/about" element={<AboutPage language={language} />} />
           <Route path="/about-district" element={<AboutPage language={language} district />} />
           <Route path="/mandals" element={<DistrictFinder language={language} />} />
@@ -352,7 +395,7 @@ export default function App() {
           <Route path="/complaint-tracking" element={<VillagePage language={language} />} />
           <Route path="/contact-help" element={<ContactHelpPage language={language} />} />
           <Route path="/login" element={<LoginPage language={language} />} />
-          <Route path="/register" element={<LoginPage language={language} />} />
+          <Route path="/register" element={<LoginPage language={language} registration />} />
           <Route path="/privacy-policy" element={<PolicyPage language={language} kind="privacy" />} />
           <Route path="/disclaimer" element={<PolicyPage language={language} kind="disclaimer" />} />
           <Route path="/tribal-welfare-schemes" element={<TribalSupportPage language={language} />} />
@@ -369,6 +412,11 @@ export default function App() {
               <EmergencyContactsPage language={language} />
             </Suspense>
           } />
+          <Route path="/news-events/:id" element={
+            <Suspense fallback={<main className="saved-section"><p className="empty-saved">{t.loading}</p></main>}>
+              <NewsEventDetailsPage language={language} />
+            </Suspense>
+          } />
           <Route path="/news-events" element={
             <Suspense fallback={<main className="saved-section"><p className="empty-saved">{t.loading}</p></main>}>
               <NewsEventsPage language={language} />
@@ -380,6 +428,11 @@ export default function App() {
             </Suspense>
           } />
           <Route path="/my-village" element={
+            <Suspense fallback={<main className="saved-section"><p className="empty-saved">{t.loading}</p></main>}>
+              <VillagePage language={language} />
+            </Suspense>
+          } />
+          <Route path="/my-village/:facility" element={
             <Suspense fallback={<main className="saved-section"><p className="empty-saved">{t.loading}</p></main>}>
               <VillagePage language={language} />
             </Suspense>
@@ -496,7 +549,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage language={language} />} />
         </Routes>
       </Suspense>
-      <AlluriMitraChat language={language} />
     </SiteLayout>
   );
 }

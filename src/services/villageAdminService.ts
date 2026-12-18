@@ -1,11 +1,18 @@
 import axios from "axios";
 
-export type AdminVillageResource = "villages" | "village-services" | "village-projects" | "village-reports" | "news-events";
+export type AdminVillageResource = "villages" | "village-services" | "village-projects" | "village-reports" | "news-events" | "schemes" | "centres";
 export type AdminRecordStatus = "Unverified" | "Verified" | "Rejected" | "Expired";
 
 export interface AdminVillageRecord extends Record<string, unknown> {
   id: string;
   status: AdminRecordStatus;
+}
+
+export interface AdminVillagePage {
+  records: AdminVillageRecord[];
+  page: number;
+  pages: number;
+  total: number;
 }
 
 const api = axios.create({
@@ -25,15 +32,40 @@ function auth(token: string) {
 }
 
 export const villageAdminService = {
-  async list(token: string, resource: AdminVillageResource, status = "All"): Promise<AdminVillageRecord[]> {
-    const response = await api.get<{ data?: unknown }>(`/admin/${resource}`, {
+  async list(token: string, resource: AdminVillageResource, status = "All", page = 1): Promise<AdminVillagePage> {
+    const response = await api.get<{
+      data?: unknown;
+      pagination?: { page?: unknown; pages?: unknown; total?: unknown };
+    }>(`/admin/${resource}`, {
       ...auth(token),
-      params: status === "All" ? {} : { status },
+      params: { page, limit: 100, ...(status === "All" ? {} : { status }) },
     });
     if (!Array.isArray(response.data.data) || !response.data.data.every(isAdminRecord)) {
       throw new Error("The administration API returned invalid records.");
     }
-    return response.data.data;
+    const pagination = response.data.pagination;
+    if (!pagination
+      || typeof pagination.page !== "number" || !Number.isInteger(pagination.page)
+      || typeof pagination.pages !== "number" || !Number.isInteger(pagination.pages)
+      || typeof pagination.total !== "number" || !Number.isInteger(pagination.total)) {
+      throw new Error("The administration API returned invalid pagination data.");
+    }
+    return {
+      records: response.data.data,
+      page: pagination.page,
+      pages: pagination.pages,
+      total: pagination.total,
+    };
+  },
+
+  async listAll(token: string, resource: AdminVillageResource, status = "All"): Promise<AdminVillageRecord[]> {
+    const firstPage = await this.list(token, resource, status, 1);
+    const records = [...firstPage.records];
+    for (let page = 2; page <= firstPage.pages; page += 1) {
+      const nextPage = await this.list(token, resource, status, page);
+      records.push(...nextPage.records);
+    }
+    return records;
   },
 
   async create(token: string, resource: AdminVillageResource, input: Record<string, unknown>): Promise<void> {
@@ -44,12 +76,16 @@ export const villageAdminService = {
     await api.patch(`/admin/${resource}/${encodeURIComponent(id)}`, input, auth(token));
   },
 
+  async remove(token: string, resource: AdminVillageResource, id: string): Promise<void> {
+    await api.delete(`/admin/${resource}/${encodeURIComponent(id)}`, auth(token));
+  },
+
   async approve(token: string, resource: AdminVillageResource, id: string): Promise<void> {
     await api.post(`/admin/${resource}/${encodeURIComponent(id)}/approve`, {}, auth(token));
   },
 
-  async verifyCoordinates(token: string, id: string): Promise<void> {
-    await api.post(`/admin/villages/${encodeURIComponent(id)}/verify-coordinates`, {}, auth(token));
+  async verifyCoordinates(token: string, resource: "villages" | "centres", id: string): Promise<void> {
+    await api.post(`/admin/${resource}/${encodeURIComponent(id)}/verify-coordinates`, {}, auth(token));
   },
 
   errorMessage(error: unknown, fallback: string): string {

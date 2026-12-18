@@ -12,7 +12,7 @@ import { buildPublicFilter, parsePagination } from "../lib/query.js";
 import { sanitizePublicRecord } from "../lib/publicRecord.js";
 
 const router = Router();
-const villageSearchFields = ["name", "mandal", "district", "state"];
+const villageSearchFields = ["name", "teluguName", "mandal", "gramPanchayat", "lgdCode", "sourceCode", "district", "state"];
 const serviceSearchFields = ["name", "details", "category", "mandal"];
 const projectSearchFields = ["name", "category", "location", "mandal"];
 const reportSearchFields = ["title", "description", "category", "mandal"];

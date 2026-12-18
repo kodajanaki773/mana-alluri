@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight,
   Droplets,
@@ -13,14 +14,38 @@ import {
   X,
 } from "lucide-react";
 import { villageCopy, type GrievanceStatus, type VillageLanguage } from "../i18n/village";
-import { asrMandals, asrVillagesData, type AsrVillageRecord } from "../data/asrVillagesData";
-import { findLocalGrievance, listLocalGrievances, localGrievanceChangeEvent, saveLocalGrievance } from "../services/localGrievanceStore";
-import type { GrievanceSubmission, PublicGrievance } from "../services/grievanceService";
+import { getGrievanceError, grievanceService, type GrievanceSubmission, type PublicGrievance } from "../services/grievanceService";
+import {
+  getVillageError,
+  villageService,
+  type GramPanchayatRecord,
+  type MandalRecord,
+  type VillageDashboard,
+  type VillageRecord,
+} from "../services/villageService";
+import { usePortalDataRevision } from "../services/liveUpdates";
+import { alluriDistrictName } from "../data/alluriMandals";
 
-type InfrastructureCategory = keyof AsrVillageRecord["infrastructure"];
+type InfrastructureCategory = "water" | "roads" | "electricity" | "schools" | "health" | "sanitation";
 
 const grievanceCategories = ["Water", "Roads", "Electricity", "Drainage", "Sanitation", "Education", "Health", "Ration/Pension", "Website Feedback", "Other"] as const;
 const infrastructureCategories: InfrastructureCategory[] = ["water", "roads", "electricity", "schools", "health", "sanitation"];
+const serviceCategories: Record<InfrastructureCategory, string> = {
+  water: "Water",
+  roads: "Roads",
+  electricity: "Electricity",
+  schools: "School",
+  health: "Health",
+  sanitation: "Sanitation",
+};
+const infrastructureAliases: Record<InfrastructureCategory, string[]> = {
+  water: ["water", "drinking water"],
+  roads: ["road", "connectivity"],
+  electricity: ["electricity", "power", "street light"],
+  schools: ["school", "education"],
+  health: ["health", "hospital", "phc"],
+  sanitation: ["sanitation", "drainage", "waste"],
+};
 const infrastructureIcons = {
   water: Droplets,
   roads: Route,
@@ -47,40 +72,103 @@ function formatDate(value: string, language: VillageLanguage): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString(localeFor(language));
 }
 
-function villageLabel(village: AsrVillageRecord, language: VillageLanguage): string {
-  return language === "te" ? village.villageName.te : village.villageName.en;
+function villageLabel(village: VillageRecord, language: VillageLanguage): string {
+  return language === "te" ? village.teluguName || village.name : village.name;
 }
 
-function mandalLabel(village: AsrVillageRecord, language: VillageLanguage): string {
-  return language === "te" ? village.mandal.te : village.mandal.en;
+function mandalLabel(village: VillageRecord): string {
+  return village.mandal;
 }
 
-function newGrievanceForm(village: AsrVillageRecord): GrievanceSubmission {
+function newGrievanceForm(): GrievanceSubmission {
   return {
     reporterName: "",
     category: "",
     title: "",
-    mandal: village.mandal.en,
-    village: village.villageName.en,
+    district: "",
+    mandal: "",
+    gramPanchayat: "",
+    village: "",
     description: "",
     contact: "",
     images: [],
   };
 }
 
+function getInfrastructureItems(dashboard: VillageDashboard | null, category: InfrastructureCategory) {
+  if (!dashboard) return [];
+  const matches = (value: string) => {
+    const normalized = value.toLocaleLowerCase();
+    return infrastructureAliases[category].some((alias) => normalized.includes(alias));
+  };
+  return [
+    ...dashboard.services
+      .filter((record) => record.category === serviceCategories[category] || matches(record.category))
+      .map((record) => ({
+        id: record.id,
+        name: record.name,
+        details: record.details,
+        sourceName: record.sourceName,
+        sourceLink: record.sourceLink,
+      })),
+    ...dashboard.projects
+      .filter((record) => matches(record.category))
+      .map((record) => ({
+        id: record.id,
+        name: record.name,
+        details: [
+          record.location,
+          record.projectStatus,
+          record.progressPercent === undefined ? "" : `${record.progressPercent}%`,
+        ].filter(Boolean).join(" · "),
+        sourceName: record.sourceName,
+        sourceLink: record.sourceLink,
+      })),
+    ...dashboard.reports
+      .filter((record) => matches(record.category))
+      .map((record) => ({
+        id: record.id,
+        name: record.title,
+        details: record.description,
+        sourceName: record.sourceName,
+        sourceLink: record.sourceLink,
+      })),
+  ];
+}
+
 export default function VillagePage({ language }: { language: VillageLanguage }) {
+  const { facility } = useParams<{ facility?: string }>();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const routeVillageId = new URLSearchParams(location.search).get("villageId") ?? "";
+  const dataRevision = usePortalDataRevision();
   const copy = villageCopy[language];
-  const firstVillage = asrVillagesData[0];
-  const [selectedMandal, setSelectedMandal] = useState(firstVillage.mandal.en);
-  const [selectedVillageId, setSelectedVillageId] = useState(firstVillage.id);
+  const [villages, setVillages] = useState<VillageRecord[]>([]);
+  const [mandalRecords, setMandalRecords] = useState<MandalRecord[]>([]);
+  const [gramPanchayatRecords, setGramPanchayatRecords] = useState<GramPanchayatRecord[]>([]);
+  const [directoryLoading, setDirectoryLoading] = useState(true);
+  const [mandalVillagesLoading, setMandalVillagesLoading] = useState(false);
+  const [directoryError, setDirectoryError] = useState("");
+  const [selectedDistrict, setSelectedDistrict] = useState(alluriDistrictName);
+  const [selectedMandal, setSelectedMandal] = useState("");
+  const [selectedGramPanchayat, setSelectedGramPanchayat] = useState("");
+  const [selectedVillageId, setSelectedVillageId] = useState("");
+  const [dashboard, setDashboard] = useState<VillageDashboard | null>(null);
+  const [dashboardLoading, setDashboardLoading] = useState(false);
+  const [dashboardError, setDashboardError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<VillageRecord[]>([]);
+  const [searchMandalResults, setSearchMandalResults] = useState<MandalRecord[]>([]);
+  const [searchGramPanchayatResults, setSearchGramPanchayatResults] = useState<GramPanchayatRecord[]>([]);
+  const [searchPerformed, setSearchPerformed] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [searchMessage, setSearchMessage] = useState("");
   const [activeInfrastructure, setActiveInfrastructure] = useState<InfrastructureCategory | null>(null);
-  const [form, setForm] = useState<GrievanceSubmission>(() => newGrievanceForm(firstVillage));
-  const [localGrievances, setLocalGrievances] = useState<PublicGrievance[]>([]);
-  const [localStorageError, setLocalStorageError] = useState("");
+  const [facilitySearch, setFacilitySearch] = useState("");
+  const [form, setForm] = useState<GrievanceSubmission>(() => newGrievanceForm());
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [tracking, setTracking] = useState(false);
   const [submissionReference, setSubmissionReference] = useState("");
   const [trackingReference, setTrackingReference] = useState("");
   const [trackingError, setTrackingError] = useState("");
@@ -94,46 +182,158 @@ export default function VillagePage({ language }: { language: VillageLanguage })
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [toast, setToast] = useState("");
 
-  const selectedVillage = asrVillagesData.find((village) => village.id === selectedVillageId) ?? firstVillage;
-  const mandalVillages = asrVillagesData.filter((village) => village.mandal.en === selectedMandal);
-  const selectedInfrastructure = activeInfrastructure ? selectedVillage.infrastructure[activeInfrastructure] : null;
-
-  const searchResults = useMemo(() => {
-    const query = searchQuery.trim().toLocaleLowerCase();
-    if (query.length < 2) return [];
-    return asrVillagesData.filter((village) => [
-      village.mandal.en,
-      village.mandal.te,
-      village.gpName.en,
-      village.gpName.te,
-      village.gpCode,
-      village.villageName.en,
-      village.villageName.te,
-      village.villageCode,
-    ].some((value) => value.toLocaleLowerCase().includes(query)));
-  }, [searchQuery]);
-
-  const reloadGrievances = () => {
-    try {
-      setLocalGrievances(listLocalGrievances());
-      setLocalStorageError("");
-      return true;
-    } catch (error) {
-      setLocalStorageError(error instanceof Error ? error.message : copy.localStorageError);
-      return false;
-    }
-  };
+  const districts = [alluriDistrictName];
+  const mandals = mandalRecords;
+  const selectedMandalRecord = mandals.find((mandal) => mandal.name === selectedMandal) ?? null;
+  const mandalVillages = villages;
+  const gramPanchayats = gramPanchayatRecords.length
+    ? gramPanchayatRecords.map((record) => record.name)
+    : [...new Set(mandalVillages.flatMap((village) => village.gramPanchayat ? [village.gramPanchayat] : []))].sort();
+  const selectedGpVillages = mandalVillages.filter((village) =>
+    (village.gramPanchayat ?? "").toLocaleLowerCase() === selectedGramPanchayat.toLocaleLowerCase(),
+  );
+  const selectedVillage = villages.find((village) => village.id === selectedVillageId) ?? null;
+  const villageDashboardPath = `/my-village${selectedVillage ? `?villageId=${encodeURIComponent(selectedVillage.id)}` : ""}`;
+  const selectedVillageQuery = selectedVillage ? `?villageId=${encodeURIComponent(selectedVillage.id)}` : "";
+  const selectedInfrastructure = useMemo(
+    () => activeInfrastructure ? getInfrastructureItems(dashboard, activeInfrastructure) : [],
+    [activeInfrastructure, dashboard],
+  );
+  const filteredInfrastructure = useMemo(() => {
+    const query = facilitySearch.trim().toLocaleLowerCase();
+    if (!query) return selectedInfrastructure;
+    return selectedInfrastructure.filter((item) =>
+      [item.name, item.details].some((value) => value.toLocaleLowerCase().includes(query)),
+    );
+  }, [facilitySearch, selectedInfrastructure]);
 
   useEffect(() => {
-    reloadGrievances();
-    const onLocalChange = () => reloadGrievances();
-    window.addEventListener(localGrievanceChangeEvent, onLocalChange);
-    window.addEventListener("storage", onLocalChange);
-    return () => {
-      window.removeEventListener(localGrievanceChangeEvent, onLocalChange);
-      window.removeEventListener("storage", onLocalChange);
-    };
-  }, []);
+    if (!facility) {
+      setActiveInfrastructure(null);
+      return;
+    }
+    const category = infrastructureCategories.find((item) => item === facility);
+    if (category) {
+      setActiveInfrastructure(category);
+      setFacilitySearch("");
+      return;
+    }
+    navigate(villageDashboardPath, { replace: true });
+  }, [facility, navigate, villageDashboardPath]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setDirectoryLoading(true);
+    setDirectoryError("");
+    villageService.listMandals("", controller.signal)
+      .then(async (items) => {
+        if (items.length !== 11) throw new Error("The API must return all 11 district mandals.");
+        setMandalRecords(items);
+        setSelectedDistrict(alluriDistrictName);
+        let routeVillage: VillageRecord | null = null;
+        if (routeVillageId) {
+          try {
+            routeVillage = await villageService.getVillage(routeVillageId, controller.signal);
+          } catch (error) {
+            if (!controller.signal.aborted) setDirectoryError(getVillageError(error, copy.directoryUnavailable));
+          }
+        }
+        if (controller.signal.aborted) return;
+        const routeMandal = routeVillage && items.find((mandal) => mandal.name === routeVillage?.mandal);
+        setSelectedMandal((current) => routeMandal?.name
+          ?? (items.some((mandal) => mandal.name === current) ? current : items[0].name));
+        if (routeVillage && routeMandal) {
+          setSelectedGramPanchayat(routeVillage.gramPanchayat ?? "");
+          setSelectedVillageId(routeVillage.id);
+          setForm((current) => ({
+            ...current,
+            district: routeVillage.district,
+            mandal: routeVillage.mandal,
+            gramPanchayat: routeVillage.gramPanchayat ?? "",
+            village: routeVillage.name,
+          }));
+        }
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setDirectoryError(getVillageError(error, copy.directoryUnavailable));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDirectoryLoading(false);
+      });
+    return () => controller.abort();
+  }, [dataRevision, routeVillageId, copy.directoryUnavailable]);
+
+  useEffect(() => {
+    if (!selectedMandalRecord) return;
+    const controller = new AbortController();
+    setMandalVillagesLoading(true);
+    setVillages([]);
+    setGramPanchayatRecords([]);
+    setDirectoryError("");
+    Promise.all([
+      villageService.listMandalVillages(selectedMandalRecord.key, controller.signal, true),
+      villageService.listMandalGramPanchayats(selectedMandalRecord.key, controller.signal),
+    ])
+      .then(([items, gramPanchayatItems]) => {
+        if (controller.signal.aborted) return;
+        setVillages(items);
+        setGramPanchayatRecords(gramPanchayatItems);
+        setSelectedGramPanchayat((current) => {
+          const currentName = current.toLocaleLowerCase();
+          if (gramPanchayatItems.some((record) => record.name.toLocaleLowerCase() === currentName)) return current;
+          const villageGp = items.find((village) =>
+            village.gramPanchayat?.toLocaleLowerCase() === currentName,
+          )?.gramPanchayat;
+          return villageGp ?? items.find((village) => village.gramPanchayat)?.gramPanchayat
+            ?? gramPanchayatItems[0]?.name ?? "";
+        });
+        setSelectedVillageId((current) => items.some((village) => village.id === current) ? current : "");
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setDirectoryError(getVillageError(error, copy.directoryUnavailable));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setMandalVillagesLoading(false);
+      });
+    return () => controller.abort();
+  }, [selectedMandalRecord?.key, dataRevision, copy.directoryUnavailable]);
+
+  useEffect(() => {
+    if (!selectedVillageId || selectedVillage?.status !== "Verified") {
+      setDashboard(null);
+      setDashboardError("");
+      setDashboardLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setDashboardLoading(true);
+    setDashboardError("");
+    villageService.getDashboard(selectedVillageId, controller.signal)
+      .then((record) => setDashboard(record))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setDashboard(null);
+          setDashboardError(getVillageError(error, copy.dashboardError));
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDashboardLoading(false);
+      });
+    return () => controller.abort();
+  }, [selectedVillageId, selectedVillage?.status, dataRevision, copy.dashboardError]);
+
+  useEffect(() => {
+    if (!trackedGrievance?.reference) return;
+    let active = true;
+    void grievanceService.track(trackedGrievance.reference)
+      .then((record) => { if (active) setTrackedGrievance(record); })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setTrackedGrievance(null);
+        setTrackingError(getGrievanceError(error, copy.trackingError));
+      });
+    return () => { active = false; };
+  }, [trackedGrievance?.reference, dataRevision, copy.trackingError]);
 
   useEffect(() => {
     const previews = (form.images ?? []).map((image) => URL.createObjectURL(image));
@@ -150,11 +350,11 @@ export default function VillagePage({ language }: { language: VillageLanguage })
   useEffect(() => {
     if (!activeInfrastructure) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveInfrastructure(null);
+      if (event.key === "Escape") navigate(villageDashboardPath);
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [activeInfrastructure]);
+  }, [activeInfrastructure, navigate, villageDashboardPath]);
 
   useEffect(() => {
     if (!toast) return;
@@ -162,101 +362,266 @@ export default function VillagePage({ language }: { language: VillageLanguage })
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const selectVillage = (village: AsrVillageRecord) => {
-    setSelectedMandal(village.mandal.en);
+  const selectVillage = (village: VillageRecord) => {
+    setSelectedDistrict(village.district);
+    setSelectedMandal(village.mandal);
+    setSelectedGramPanchayat(village.gramPanchayat ?? "");
     setSelectedVillageId(village.id);
-    setForm((current) => ({ ...current, mandal: village.mandal.en, village: village.villageName.en }));
-    setSearchMessage(copy.localSearchSelected);
+    setForm((current) => ({
+      ...current,
+      district: village.district,
+      mandal: village.mandal,
+      gramPanchayat: village.gramPanchayat ?? "",
+      village: village.name,
+    }));
+    if (facility) {
+      const selectedVillageQuery = village.status === "Verified"
+        ? `?villageId=${encodeURIComponent(village.id)}`
+        : "";
+      navigate(`/my-village/${facility}${selectedVillageQuery}`, { replace: true });
+    }
+    setSearchMessage(village.status === "Verified"
+      ? `${copy.localSearchSelected} ${copy.verifiedRecordLabel}.`
+      : `${copy.localSearchSelected} ${copy.unverifiedRecordLabel}.`);
+  };
+
+  const selectDistrict = (district: string) => {
+    setSelectedDistrict(district);
   };
 
   const selectMandal = (mandal: string) => {
-    const firstMandalVillage = asrVillagesData.find((village) => village.mandal.en === mandal);
-    if (!firstMandalVillage) return;
+    if (!mandalRecords.some((record) => record.name === mandal)) return;
+    setSelectedDistrict(alluriDistrictName);
     setSelectedMandal(mandal);
-    setSelectedVillageId(firstMandalVillage.id);
-    setForm((current) => ({ ...current, mandal, village: firstMandalVillage.villageName.en }));
+    setSelectedGramPanchayat("");
+    setGramPanchayatRecords([]);
+    setVillages([]);
+    setSelectedVillageId("");
+    setDashboard(null);
     setSearchMessage("");
+    setForm((current) => ({
+      ...current,
+      district: alluriDistrictName,
+      mandal,
+      gramPanchayat: "",
+      village: "",
+    }));
+    navigate(facility ? `/my-village/${facility}` : "/my-village", { replace: true });
   };
 
-  const handleLocalSearch = (event: FormEvent<HTMLFormElement>) => {
+  const selectGramPanchayat = (gramPanchayat: string) => {
+    const firstVillage = mandalVillages.find((village) =>
+      (village.gramPanchayat ?? "").toLocaleLowerCase() === gramPanchayat.toLocaleLowerCase(),
+    );
+    if (firstVillage) {
+      selectVillage(firstVillage);
+      return;
+    }
+    setSelectedGramPanchayat(gramPanchayat);
+    setSelectedVillageId("");
+    setDashboard(null);
+    setForm((current) => ({ ...current, gramPanchayat, village: "" }));
+  };
+
+  const selectGramPanchayatRecord = (record: GramPanchayatRecord) => {
+    const mandal = mandalRecords.find((item) => item.key === record.mandalKey);
+    if (!mandal) return;
+    if (mandal.key === selectedMandalRecord?.key) {
+      selectGramPanchayat(record.name);
+      return;
+    }
+    setSelectedDistrict(alluriDistrictName);
+    setSelectedMandal(mandal.name);
+    setSelectedGramPanchayat(record.name);
+    setSelectedVillageId("");
+    setDashboard(null);
+    setForm((current) => ({
+      ...current,
+      district: alluriDistrictName,
+      mandal: mandal.name,
+      gramPanchayat: record.name,
+      village: "",
+    }));
+    navigate(facility ? `/my-village/${facility}` : "/my-village", { replace: true });
+  };
+
+  const handleLocalSearch = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!searchResults.length) {
+    const query = searchQuery.trim();
+    if (query.length < 2) {
       setSearchMessage(copy.localSearchEmpty);
       return;
     }
-    selectVillage(searchResults[0]);
-  };
-
-  const handleRefresh = () => {
-    const refreshed = reloadGrievances();
-    setSearchQuery("");
+    setSearchLoading(true);
     setSearchMessage("");
-    setToast(refreshed ? copy.updated : copy.localStorageError);
-  };
-
-  const saveComplaint = (submission: GrievanceSubmission): PublicGrievance | null => {
+    setSearchPerformed(false);
     try {
-      const saved = saveLocalGrievance(submission);
-      setLocalGrievances(listLocalGrievances());
-      setLocalStorageError("");
-      return saved;
+      const [matchingMandals, matchingVillages, matchingGramPanchayats] = await Promise.all([
+        villageService.listMandals(query),
+        villageService.searchVillages(query, undefined, true),
+        villageService.searchGramPanchayats(query),
+      ]);
+      setSearchMandalResults(matchingMandals);
+      setSearchResults(matchingVillages);
+      setSearchGramPanchayatResults(matchingGramPanchayats);
+      setSearchPerformed(true);
+      if (!matchingMandals.length && !matchingVillages.length && !matchingGramPanchayats.length) {
+        setSearchMessage(copy.localSearchEmpty);
+      }
     } catch (error) {
-      setLocalStorageError(error instanceof Error ? error.message : copy.localStorageError);
-      return null;
+      setSearchMessage(getVillageError(error, copy.directoryUnavailable));
+      setSearchMandalResults([]);
+      setSearchResults([]);
+      setSearchGramPanchayatResults([]);
+    } finally {
+      setSearchLoading(false);
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleRefresh = async () => {
+    setDirectoryLoading(true);
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchMandalResults([]);
+    setSearchGramPanchayatResults([]);
+    setSearchPerformed(false);
+    setSearchMessage("");
+    setDirectoryError("");
+    try {
+      const items = await villageService.listMandals();
+      if (items.length !== 11) throw new Error("The API must return all 11 district mandals.");
+      setMandalRecords(items);
+      const currentMandal = items.find((mandal) => mandal.name === selectedMandal) ?? items[0];
+      setSelectedMandal(currentMandal.name);
+      const [villageItems, gramPanchayatItems] = await Promise.all([
+        villageService.listMandalVillages(currentMandal.key, undefined, true),
+        villageService.listMandalGramPanchayats(currentMandal.key),
+      ]);
+      setVillages(villageItems);
+      setGramPanchayatRecords(gramPanchayatItems);
+      const selected = villageItems.find((village) => village.id === selectedVillageId);
+      const selectedGp = selected?.gramPanchayat
+        ?? gramPanchayatItems.find((record) =>
+          record.name.toLocaleLowerCase() === selectedGramPanchayat.toLocaleLowerCase(),
+        )?.name
+        ?? villageItems.find((village) => village.gramPanchayat)?.gramPanchayat
+        ?? gramPanchayatItems[0]?.name
+        ?? "";
+      setSelectedVillageId(selected?.id ?? "");
+      setSelectedGramPanchayat(selectedGp);
+      if (selected) {
+        setForm((current) => ({
+          ...current,
+          district: selected.district,
+          mandal: selected.mandal,
+          gramPanchayat: selected.gramPanchayat ?? "",
+          village: selected.name,
+        }));
+        if (selected.status === "Verified") {
+          setDashboard(await villageService.getDashboard(selected.id));
+        } else {
+          setDashboard(null);
+        }
+        setDashboardError("");
+      } else {
+        setDashboard(null);
+        setForm((current) => ({
+          ...current,
+          district: alluriDistrictName,
+          mandal: currentMandal.name,
+          gramPanchayat: selectedGp,
+          village: "",
+        }));
+      }
+      setToast(copy.updated);
+    } catch (error) {
+      setDirectoryError(getVillageError(error, copy.directoryUnavailable));
+      setToast("");
+    } finally {
+      setDirectoryLoading(false);
+    }
+  };
+
+  const handleFacilityRefresh = async () => {
+    if (!selectedVillage || selectedVillage.status !== "Verified" || dashboardLoading) return;
+    setDashboardLoading(true);
+    setDashboardError("");
+    try {
+      setDashboard(await villageService.getDashboard(selectedVillageId));
+    } catch (error) {
+      setDashboardError(getVillageError(error, copy.dashboardError));
+    } finally {
+      setDashboardLoading(false);
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
     setSubmitting(true);
     setFormError("");
     setSubmissionReference("");
-    const saved = saveComplaint(form);
-    if (saved) {
-      setSubmissionReference(saved.reference);
-      setForm(newGrievanceForm(selectedVillage));
+    try {
+      const result = await grievanceService.submit(form);
+      setSubmissionReference(result.reference);
+      setForm((current) => ({
+        ...newGrievanceForm(),
+        district: current.district,
+        mandal: current.mandal,
+        gramPanchayat: current.gramPanchayat,
+        village: current.village,
+      }));
       setImageInputKey((value) => value + 1);
-    } else {
-      setFormError(copy.submitError);
+    } catch (error) {
+      setFormError(getGrievanceError(error, copy.submitError));
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
-  const handleTrack = (event: FormEvent<HTMLFormElement>) => {
+  const handleTrack = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (tracking) return;
+    setTracking(true);
     setTrackingError("");
-    const grievance = findLocalGrievance(trackingReference);
-    if (!grievance) {
+    setTrackedGrievance(null);
+    try {
+      const grievance = await grievanceService.track(trackingReference.trim());
+      setTrackedGrievance(grievance);
+    } catch (error) {
       setTrackedGrievance(null);
-      setTrackingError(copy.trackingError);
-      return;
+      setTrackingError(getGrievanceError(error, copy.trackingError));
+    } finally {
+      setTracking(false);
     }
-    setTrackedGrievance(grievance);
   };
 
-  const handleDashboardIssueSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleDashboardIssueSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!activeInfrastructure) return;
+    if (!activeInfrastructure || !selectedVillage || submitting) return;
+    setSubmitting(true);
     setDashboardIssueError("");
     setDashboardIssueReference("");
-    const saved = saveComplaint({
-      reporterName: form.reporterName,
-      category: issueCategories[activeInfrastructure],
-      title: dashboardIssueTitle.trim(),
-      mandal: selectedVillage.mandal.en,
-      village: selectedVillage.villageName.en,
-      description: dashboardIssueDescription.trim(),
-      contact: dashboardIssueContact.trim(),
-    });
-    if (!saved) {
-      setDashboardIssueError(copy.submitError);
-      return;
+    try {
+      const result = await grievanceService.submit({
+        category: issueCategories[activeInfrastructure],
+        title: dashboardIssueTitle.trim(),
+        district: selectedVillage.district,
+        mandal: selectedVillage.mandal,
+        gramPanchayat: selectedVillage.gramPanchayat,
+        village: selectedVillage.name,
+        description: dashboardIssueDescription.trim(),
+        contact: dashboardIssueContact.trim(),
+      });
+      setDashboardIssueReference(result.reference);
+      setDashboardIssueTitle("");
+      setDashboardIssueDescription("");
+      setDashboardIssueContact("");
+    } catch (error) {
+      setDashboardIssueError(getGrievanceError(error, copy.submitError));
+    } finally {
+      setSubmitting(false);
     }
-    setDashboardIssueReference(saved.reference);
-    setDashboardIssueTitle("");
-    setDashboardIssueDescription("");
-    setDashboardIssueContact("");
   };
 
   const handleImagesChange = (files: FileList | null) => {
@@ -289,56 +654,88 @@ export default function VillagePage({ language }: { language: VillageLanguage })
             <h2 id="village-location-heading">{copy.placeHeading}</h2>
             <p>{copy.dashboardLocationsNote}</p>
           </div>
-          <button type="button" onClick={handleRefresh}>
+          <button type="button" onClick={() => void handleRefresh()} disabled={directoryLoading || mandalVillagesLoading}>
             <RefreshCw aria-hidden="true" />
-            {copy.refresh}
+            {directoryLoading ? copy.refreshing : copy.refresh}
           </button>
         </div>
         {toast && <p className="village-local-toast" role="status">{toast}</p>}
         <p className="village-local-directory-badge" role="status">{copy.localDirectoryBadge}</p>
-        <p className="village-dashboard-sample-notice">{copy.demoDataNotice}</p>
+        {directoryError && <p className="grievance-error" role="alert">{directoryError}</p>}
+        {directoryLoading ? (
+          <p role="status">{copy.loadingVillages}</p>
+        ) : mandalRecords.length > 0 ? (
+          <div className="village-dashboard-location-selectors">
+            <label className="village-location-select">
+              <span>{copy.district}</span>
+              <select value={selectedDistrict} onChange={(event) => selectDistrict(event.target.value)}>
+                {districts.map((district) => <option key={district} value={district}>{district}</option>)}
+              </select>
+            </label>
+            <label className="village-location-select">
+              <span>{copy.mandal}</span>
+              <select value={selectedMandal} onChange={(event) => selectMandal(event.target.value)}>
+                {mandals.map((mandal) => (
+                  <option key={mandal.key} value={mandal.name}>{mandal.name} · {mandal.teluguName}</option>
+                ))}
+              </select>
+            </label>
+            <label className="village-location-select">
+              <span>{copy.gpName}</span>
+              <select value={selectedGramPanchayat} disabled={mandalVillagesLoading || gramPanchayats.length === 0} onChange={(event) => selectGramPanchayat(event.target.value)}>
+                {gramPanchayats.length === 0 && <option value="">{copy.contactUnavailable}</option>}
+                {gramPanchayats.map((gramPanchayat) => {
+                  const records = mandalVillages.filter((village) =>
+                    (village.gramPanchayat ?? "").toLocaleLowerCase() === gramPanchayat.toLocaleLowerCase(),
+                  );
+                  const catalogRecord = gramPanchayatRecords.find((record) =>
+                    record.name.toLocaleLowerCase() === gramPanchayat.toLocaleLowerCase(),
+                  );
+                  const unverifiedOnly = records.length > 0
+                    && records.every((village) => village.status === "Unverified");
+                  const statusLabel = catalogRecord?.status === "Unverified" || (!catalogRecord && unverifiedOnly)
+                    ? ` · ${copy.unverifiedRecordLabel}`
+                    : "";
+                  return (
+                    <option key={gramPanchayat} value={gramPanchayat}>
+                      {gramPanchayat}{statusLabel}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+            <label className="village-location-select">
+              <span>{copy.village}</span>
+              <select value={selectedVillageId} disabled={mandalVillagesLoading || selectedGpVillages.length === 0} onChange={(event) => {
+                const village = selectedGpVillages.find((record) => record.id === event.target.value);
+                if (village) selectVillage(village);
+              }}>
+                {selectedGpVillages.length === 0 && (
+                  <option value="">{villages.length > 0 ? copy.noGpVillageRecords : copy.noVillageRecords}</option>
+                )}
+                {selectedGpVillages.map((village) => (
+                  <option key={village.id} value={village.id}>
+                    {villageLabel(village, language)}
+                    {village.status === "Unverified" ? ` · ${copy.unverifiedRecordLabel}` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        ) : (
+          <p className="village-empty" role="status">{copy.directoryUnavailable}</p>
+        )}
+        {mandalVillagesLoading && <p role="status">{copy.loadingVillages}</p>}
+        {!directoryLoading && !mandalVillagesLoading && mandalRecords.length > 0 && villages.length === 0 && (
+          <p className="village-empty" role="status">{copy.noVillageRecords}</p>
+        )}
+        {!mandalVillagesLoading && villages.length > 0 && selectedGramPanchayat
+          && gramPanchayats.some((name) => name.toLocaleLowerCase() === selectedGramPanchayat.toLocaleLowerCase())
+          && selectedGpVillages.length === 0 && (
+            <p className="village-empty" role="status">{copy.noGpVillageRecords}</p>
+          )}
 
-        <div className="village-dashboard-location-selectors">
-          <label className="village-location-select">
-            <span>{copy.mandal}</span>
-            <select value={selectedMandal} onChange={(event) => selectMandal(event.target.value)}>
-              {asrMandals.map((mandal) => (
-                <option key={mandal.en} value={mandal.en}>
-                  {language === "te" ? mandal.te : mandal.en}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="village-location-select">
-            <span>{copy.village}</span>
-            <select value={selectedVillageId} onChange={(event) => {
-              const village = mandalVillages.find((record) => record.id === event.target.value);
-              if (village) selectVillage(village);
-            }}>
-              {mandalVillages.map((village) => (
-                <option key={village.id} value={village.id}>
-                  {villageLabel(village, language)} · {village.gpCode} · {village.villageCode}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <label className="village-location-select village-verified-directory-select">
-          <span>{copy.verifiedDirectorySelect}</span>
-          <select value={selectedVillageId} onChange={(event) => {
-            const village = mandalVillages.find((record) => record.id === event.target.value);
-            if (village) selectVillage(village);
-          }}>
-            {mandalVillages.map((village) => (
-              <option key={village.id} value={village.id}>
-                {villageLabel(village, language)} · {village.gpName[language === "te" ? "te" : "en"]} · {village.gpCode} · {village.villageCode}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <form className="village-location-search" onSubmit={handleLocalSearch}>
+        <form className="village-location-search" onSubmit={(event) => void handleLocalSearch(event)}>
           <label htmlFor="village-place-search">
             {copy.placeSearch}
             <small>{copy.localSearchHint}</small>
@@ -348,26 +745,60 @@ export default function VillagePage({ language }: { language: VillageLanguage })
               id="village-place-search"
               value={searchQuery}
               maxLength={100}
+              disabled={directoryLoading || mandalRecords.length === 0}
               onChange={(event) => {
                 setSearchQuery(event.target.value);
                 setSearchMessage("");
+                setSearchResults([]);
+                setSearchMandalResults([]);
+                setSearchGramPanchayatResults([]);
+                setSearchPerformed(false);
               }}
             />
-            <button type="submit">
+            <button type="submit" disabled={directoryLoading || searchLoading || mandalRecords.length === 0}>
               <Search aria-hidden="true" />
-              {copy.searchPlaces}
+              {searchLoading ? copy.searchingPlaces : copy.searchPlaces}
             </button>
           </div>
         </form>
         {searchMessage && <p className="village-status" role="status">{searchMessage}</p>}
-        {searchQuery.trim().length >= 2 && (
-          searchResults.length ? (
+        {searchQuery.trim().length >= 2 && searchLoading && <p role="status">{copy.searchingPlaces}</p>}
+        {searchQuery.trim().length >= 2 && searchPerformed && (
+          searchResults.length || searchMandalResults.length || searchGramPanchayatResults.length ? (
             <ul className="village-location-results">
+              {searchMandalResults.map((mandal) => (
+                <li key={`mandal-${mandal.key}`}>
+                  <div>
+                    <strong>{mandal.name} · {mandal.teluguName}</strong>
+                    <span>{mandal.district}, {mandal.state}</span>
+                  </div>
+                  <button type="button" onClick={() => selectMandal(mandal.name)}>{copy.useMandal}</button>
+                </li>
+              ))}
+              {searchGramPanchayatResults.map((gramPanchayat) => (
+                <li key={`gram-panchayat-${gramPanchayat.id}`}>
+                  <div>
+                    <strong>
+                      {gramPanchayat.name}
+                      {gramPanchayat.status === "Unverified" ? ` · ${copy.unverifiedRecordLabel}` : ""}
+                    </strong>
+                    <span>{gramPanchayat.mandal} · {gramPanchayat.district}</span>
+                  </div>
+                  <button type="button" onClick={() => selectGramPanchayatRecord(gramPanchayat)}>
+                    {copy.useGramPanchayat}
+                  </button>
+                </li>
+              ))}
               {searchResults.map((village) => (
                 <li key={village.id}>
                   <div>
-                    <strong>{villageLabel(village, language)}</strong>
-                    <span>{mandalLabel(village, language)} · {village.gpName[language === "te" ? "te" : "en"]} · {village.gpCode} · {village.villageCode}</span>
+                    <strong>
+                      {villageLabel(village, language)}
+                      {village.status === "Unverified" ? ` · ${copy.unverifiedRecordLabel}` : ""}
+                    </strong>
+                    <span>{mandalRecords.find((mandal) => mandal.name === village.mandal)?.teluguName
+                      ? `${mandalLabel(village)} · ${mandalRecords.find((mandal) => mandal.name === village.mandal)?.teluguName}`
+                      : mandalLabel(village)} · {village.gramPanchayat || copy.contactUnavailable} · {village.district}</span>
                   </div>
                   <button type="button" onClick={() => selectVillage(village)}>{copy.usePlace}</button>
                 </li>
@@ -377,57 +808,66 @@ export default function VillagePage({ language }: { language: VillageLanguage })
         )}
       </section>
 
-      <section className="village-selected-record" aria-label={villageLabel(selectedVillage, language)}>
-        <div>
-          <h2>{villageLabel(selectedVillage, language)}</h2>
-          <p>{mandalLabel(selectedVillage, language)} · {copy.gpName}: {selectedVillage.gpName[language === "te" ? "te" : "en"]}</p>
-          <dl>
-            <div><dt>{copy.gpCode}</dt><dd>{selectedVillage.gpCode}</dd></div>
-            <div><dt>{copy.villageCode}</dt><dd>{selectedVillage.villageCode}</dd></div>
-            <div><dt>{copy.secretaryName}</dt><dd>{selectedVillage.secretaryName}</dd></div>
-            <div>
-              <dt>{copy.secretaryPhone}</dt>
-              <dd>
-                {selectedVillage.secretaryPhone
-                  ? <a href={`tel:${selectedVillage.secretaryPhone}`}>{selectedVillage.secretaryPhone}</a>
-                  : copy.contactUnavailable}
-              </dd>
-            </div>
-          </dl>
-          <p className="village-dashboard-sample-notice">{copy.demoDataNotice}</p>
-        </div>
-      </section>
+      {selectedVillage && (
+        <section className="village-selected-record" aria-label={villageLabel(selectedVillage, language)}>
+          <div>
+            <h2>{villageLabel(selectedVillage, language)}</h2>
+            <p className="village-record-status" data-status={selectedVillage.status}>
+              {selectedVillage.status === "Verified" ? copy.verifiedRecordLabel : copy.unverifiedRecordLabel}
+            </p>
+            {selectedVillage.status === "Unverified" && (
+              <p role="note">{copy.unverifiedRecordNotice}</p>
+            )}
+            <p>{selectedVillage.district}, {mandalLabel(selectedVillage)}{selectedVillage.gramPanchayat ? ` · ${selectedVillage.gramPanchayat}` : ""}</p>
+            <dl>
+              <div><dt>{copy.state}</dt><dd>{selectedVillage.state}</dd></div>
+              {selectedVillage.pinCode && <div><dt>{copy.pinCode}</dt><dd>{selectedVillage.pinCode}</dd></div>}
+              {selectedVillage.coordinates && (
+                <div>
+                  <dt>{copy.coordinates}</dt>
+                  <dd>{selectedVillage.coordinates.latitude}, {selectedVillage.coordinates.longitude}</dd>
+                </div>
+              )}
+              <div>
+                <dt>{copy.source}</dt>
+                <dd><a href={selectedVillage.sourceLink} target="_blank" rel="noopener noreferrer">{selectedVillage.sourceName}<ExternalLink aria-hidden="true" /></a></dd>
+              </div>
+              <div><dt>{copy.lastUpdated}</dt><dd>{formatDate(selectedVillage.lastUpdated, language)}</dd></div>
+            </dl>
+          </div>
+        </section>
+      )}
 
       <section className="village-dashboard" aria-labelledby="village-dashboard-heading">
         <h2 id="village-dashboard-heading">{copy.dashboard}</h2>
-        <p className="village-dashboard-context">
-          {copy.locationContext}: <strong>{villageLabel(selectedVillage, language)}, {mandalLabel(selectedVillage, language)}</strong>
-          {" · "}{copy.gpCode}: <strong>{selectedVillage.gpCode}</strong>
-          {" · "}{copy.villageCode}: <strong>{selectedVillage.villageCode}</strong>
-        </p>
-        <p className="village-dashboard-sample-notice">{copy.dashboardSampleNotice}</p>
+        {selectedVillage && (
+          <p className="village-dashboard-context">
+            {copy.locationContext}: <strong>{villageLabel(selectedVillage, language)}, {mandalLabel(selectedVillage)}</strong>
+            {selectedVillage.gramPanchayat ? <> · {copy.gpName}: <strong>{selectedVillage.gramPanchayat}</strong></> : null}
+          </p>
+        )}
+        {dashboardError && <p className="grievance-error" role="alert">{dashboardError}</p>}
+        {dashboardLoading && <p role="status">{copy.loadingDashboard}</p>}
+        {!selectedVillage && !directoryLoading && !mandalVillagesLoading && <p className="village-empty" role="status">{copy.noData}</p>}
         <div className="village-dashboard-grid">
           {infrastructureCategories.map((category) => {
             const Icon = infrastructureIcons[category];
-            const infrastructure = selectedVillage.infrastructure[category];
+            const count = getInfrastructureItems(dashboard, category).length;
             return (
               <button
                 type="button"
                 className="village-dashboard-card"
                 key={category}
                 onClick={() => {
-                  setActiveInfrastructure(category);
                   setDashboardIssueReference("");
                   setDashboardIssueError("");
+                  navigate(`/my-village/${category}${selectedVillageQuery}`);
                 }}
                 aria-haspopup="dialog"
               >
                 <Icon aria-hidden="true" />
                 <span className="village-dashboard-card-title">{copy.dashboardItems[category]}</span>
-                <span className="village-dashboard-card-summary">
-                  {language === "te" ? infrastructure.teluguSummary : infrastructure.summary}
-                </span>
-                <span className="village-dashboard-card-badge">{copy.sampleDataBadge}</span>
+                <span className="village-dashboard-card-summary">{count ? `${count} · ${copy.verifiedLocationLabel}` : copy.noData}</span>
                 <span className="village-dashboard-card-action">{copy.viewDetails} <ArrowRight aria-hidden="true" /></span>
               </button>
             );
@@ -435,57 +875,88 @@ export default function VillagePage({ language }: { language: VillageLanguage })
         </div>
       </section>
 
-      {activeInfrastructure && selectedInfrastructure && (
+      {activeInfrastructure && (
         <div
           className="village-detail-backdrop"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setActiveInfrastructure(null);
+            if (event.target === event.currentTarget) navigate(villageDashboardPath);
           }}
         >
           <section className="village-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="village-detail-title">
             <div className="village-detail-heading">
               <div>
-                <p>{villageLabel(selectedVillage, language)} · {selectedVillage.gpCode} · {selectedVillage.villageCode}</p>
+                <p>{selectedVillage ? `${villageLabel(selectedVillage, language)} · ${mandalLabel(selectedVillage)}` : copy.noData}</p>
                 <h2 id="village-detail-title">{copy.dashboardItems[activeInfrastructure]}</h2>
               </div>
-              <button type="button" className="village-detail-close" aria-label={copy.closeDetails} onClick={() => setActiveInfrastructure(null)}>
+              <button type="button" className="village-detail-close" aria-label={copy.closeDetails} onClick={() => navigate(villageDashboardPath)}>
                 <X aria-hidden="true" />
               </button>
             </div>
-            <p className="village-dashboard-sample-notice">{copy.demoDataNotice}</p>
-            <dl className="village-detail-list">
-              {selectedInfrastructure.details.map((detail) => (
-                <div key={detail.label}>
-                  <dt>{language === "te" ? detail.teluguLabel : detail.label}</dt>
-                  <dd>{language === "te" ? detail.teluguValue : detail.value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="village-quick-report">
-              <h3>{copy.reportIssue}</h3>
-              <p>{copy.localOnlyDisclosure}</p>
-              <form onSubmit={handleDashboardIssueSubmit}>
-                <label>
-                  <span>{copy.complaintTitle}</span>
-                  <input value={dashboardIssueTitle} onChange={(event) => setDashboardIssueTitle(event.target.value)} maxLength={120} required />
-                </label>
-                <label>
-                  <span>{copy.description}</span>
-                  <textarea value={dashboardIssueDescription} onChange={(event) => setDashboardIssueDescription(event.target.value)} maxLength={2000} required />
-                </label>
-                <label>
-                  <span>{copy.contact}</span>
-                  <input type="tel" value={dashboardIssueContact} onChange={(event) => setDashboardIssueContact(event.target.value)} maxLength={30} />
-                </label>
-                {dashboardIssueError && <p className="grievance-error" role="alert">{dashboardIssueError}</p>}
-                {dashboardIssueReference && (
-                  <p className="village-quick-report-success" role="status">
-                    {copy.localSavedDisclosure} {copy.reference}: <strong>{dashboardIssueReference}</strong>
-                  </p>
-                )}
-                <button type="submit">{copy.reportIssue}</button>
-              </form>
+            <div className="village-detail-tools">
+              <button type="button" onClick={() => navigate(villageDashboardPath)}>{copy.backToVillage}</button>
+              <label>
+                <span className="sr-only">{copy.searchFacilities}</span>
+                <input
+                  type="search"
+                  value={facilitySearch}
+                  onChange={(event) => setFacilitySearch(event.target.value)}
+                  placeholder={copy.searchFacilities}
+                  disabled={!selectedVillage || dashboardLoading}
+                />
+              </label>
+              <button type="button" onClick={() => void handleFacilityRefresh()} disabled={!selectedVillage || selectedVillage.status !== "Verified" || dashboardLoading}>
+                <RefreshCw aria-hidden="true" className={dashboardLoading ? "district-refresh-spinning" : ""} />
+                {dashboardLoading ? copy.refreshing : copy.refreshFacilities}
+              </button>
             </div>
+            {dashboardError && <p className="grievance-error" role="alert">{dashboardError}</p>}
+            {dashboardLoading ? (
+              <p role="status">{copy.loadingDashboard}</p>
+            ) : filteredInfrastructure.length ? (
+              <div className="village-detail-source-list">
+                {filteredInfrastructure.map((service) => (
+                  <article className="village-detail-source-record" key={service.id}>
+                    <h3>{service.name}</h3>
+                    <p>{service.details}</p>
+                    <a href={service.sourceLink} target="_blank" rel="noopener noreferrer">
+                      {copy.source}: {service.sourceName}<ExternalLink aria-hidden="true" />
+                    </a>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="village-empty" role="status">
+                <p>{facilitySearch.trim() ? copy.noFacilityMatches : copy.noData}</p>
+                <Link to="/admin-dashboard">{copy.adminUpdate}</Link>
+              </div>
+            )}
+            {selectedVillage && (
+              <div className="village-quick-report">
+                <h3>{copy.reportIssue}</h3>
+                <p>{copy.localOnlyDisclosure}</p>
+                <form onSubmit={(event) => void handleDashboardIssueSubmit(event)}>
+                  <label>
+                    <span>{copy.complaintTitle}</span>
+                    <input value={dashboardIssueTitle} onChange={(event) => setDashboardIssueTitle(event.target.value)} maxLength={120} required />
+                  </label>
+                  <label>
+                    <span>{copy.description}</span>
+                    <textarea value={dashboardIssueDescription} onChange={(event) => setDashboardIssueDescription(event.target.value)} maxLength={2000} required />
+                  </label>
+                  <label>
+                    <span>{copy.contact}</span>
+                    <input type="tel" value={dashboardIssueContact} onChange={(event) => setDashboardIssueContact(event.target.value)} maxLength={30} />
+                  </label>
+                  {dashboardIssueError && <p className="grievance-error" role="alert">{dashboardIssueError}</p>}
+                  {dashboardIssueReference && (
+                    <p className="village-quick-report-success" role="status">
+                      {copy.localSavedDisclosure} {copy.reference}: <strong>{dashboardIssueReference}</strong>
+                    </p>
+                  )}
+                  <button type="submit" disabled={submitting}>{submitting ? copy.submitting : copy.reportIssue}</button>
+                </form>
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -494,8 +965,7 @@ export default function VillagePage({ language }: { language: VillageLanguage })
         <article className="village-report-form">
           <h2>{copy.reportProblem}</h2>
           <p>{copy.localOnlyDisclosure}</p>
-          {localStorageError && <p className="grievance-error" role="alert">{localStorageError}</p>}
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={(event) => void handleSubmit(event)}>
             <label>
               {copy.fullName}
               <input required maxLength={100} autoComplete="name" value={form.reporterName ?? ""} onChange={(event) => setForm((current) => ({ ...current, reporterName: event.target.value }))} />
@@ -511,24 +981,28 @@ export default function VillagePage({ language }: { language: VillageLanguage })
               {copy.complaintTitle}
               <input required maxLength={120} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} />
             </label>
-            <label>
-              {copy.mandal}
-              <select value={form.mandal} onChange={(event) => {
-                const village = asrVillagesData.find((record) => record.mandal.en === event.target.value);
-                if (village) selectMandal(village.mandal.en);
-              }}>
-                {asrMandals.map((mandal) => <option key={mandal.en} value={mandal.en}>{language === "te" ? mandal.te : mandal.en}</option>)}
-              </select>
-            </label>
-            <label>
-              {copy.village}
-              <select value={selectedVillageId} onChange={(event) => {
-                const village = mandalVillages.find((record) => record.id === event.target.value);
-                if (village) selectVillage(village);
-              }}>
-                {mandalVillages.map((village) => <option key={village.id} value={village.id}>{villageLabel(village, language)}</option>)}
-              </select>
-            </label>
+            {villages.length ? (
+              <p>{copy.locationContext}: {form.district}, {form.mandal}{form.gramPanchayat ? ` · ${form.gramPanchayat}` : ""}, {form.village}</p>
+            ) : (
+              <>
+                <label>
+                  {copy.district}
+                  <input required maxLength={100} value={form.district ?? ""} onChange={(event) => setForm((current) => ({ ...current, district: event.target.value }))} />
+                </label>
+                <label>
+                  {copy.mandal}
+                  <input required maxLength={100} value={form.mandal} onChange={(event) => setForm((current) => ({ ...current, mandal: event.target.value }))} />
+                </label>
+                <label>
+                  {copy.gpName}
+                  <input maxLength={120} value={form.gramPanchayat ?? ""} onChange={(event) => setForm((current) => ({ ...current, gramPanchayat: event.target.value }))} />
+                </label>
+                <label>
+                  {copy.village}
+                  <input required maxLength={100} value={form.village} onChange={(event) => setForm((current) => ({ ...current, village: event.target.value }))} />
+                </label>
+              </>
+            )}
             <label>
               {copy.description}
               <textarea required maxLength={2000} rows={5} aria-describedby="grievance-description-hint" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />
@@ -551,7 +1025,7 @@ export default function VillagePage({ language }: { language: VillageLanguage })
             </label>
             <label>
               {copy.contact}
-              <input type="tel" required maxLength={30} autoComplete="tel" value={form.contact} onChange={(event) => setForm((current) => ({ ...current, contact: event.target.value }))} />
+              <input type="tel" maxLength={30} autoComplete="tel" value={form.contact} onChange={(event) => setForm((current) => ({ ...current, contact: event.target.value }))} />
               <small>{copy.contactOptional}</small>
             </label>
             {formError && <p className="grievance-error" role="alert">{formError}</p>}
@@ -559,7 +1033,7 @@ export default function VillagePage({ language }: { language: VillageLanguage })
           </form>
           {submissionReference && (
             <div className="grievance-confirmation" role="status">
-              <p>{copy.localSavedDisclosure}</p>
+              <p>{copy.submittedSuccessfully}</p>
               <p><strong>{copy.reference}:</strong> <code>{submissionReference}</code></p>
               <p>{copy.saveReference}</p>
             </div>
@@ -568,19 +1042,23 @@ export default function VillagePage({ language }: { language: VillageLanguage })
 
         <article className="village-tracking">
           <h2>{copy.trackingTitle}</h2>
-          <p>{copy.localOnlyDisclosure}</p>
-          <form onSubmit={handleTrack}>
+          <p>{copy.saveReference}</p>
+          <form onSubmit={(event) => void handleTrack(event)}>
             <label>
               {copy.trackReference}
               <input required maxLength={40} autoComplete="off" value={trackingReference} onChange={(event) => setTrackingReference(event.target.value)} />
             </label>
             {trackingError && <p className="grievance-error" role="alert">{trackingError}</p>}
-            <button type="submit">{copy.trackComplaint}</button>
+            <button type="submit" disabled={tracking}>{tracking ? copy.tracking : copy.trackComplaint}</button>
           </form>
           {trackedGrievance && (
             <div className="grievance-tracking-result" role="status">
-              <p className="grievance-local-notice">{copy.localSavedDisclosure}</p>
+              <p className="grievance-local-notice">{copy.submittedSuccessfully}</p>
               <p><strong>{copy.reference}:</strong> <code>{trackedGrievance.reference}</code></p>
+              <p><strong>{copy.district}:</strong> {trackedGrievance.district || copy.contactUnavailable}</p>
+              <p><strong>{copy.mandal}:</strong> {trackedGrievance.mandal}</p>
+              {trackedGrievance.gramPanchayat && <p><strong>{copy.gpName}:</strong> {trackedGrievance.gramPanchayat}</p>}
+              <p><strong>{copy.village}:</strong> {trackedGrievance.village}</p>
               <p><strong>{copy.status}:</strong> {copy.statusLabels[trackedGrievance.status]}</p>
               <p><strong>{copy.submittedAt}:</strong> {formatDate(trackedGrievance.submittedAt, language)}</p>
               <h3>{copy.statusHistory}</h3>
@@ -595,29 +1073,6 @@ export default function VillagePage({ language }: { language: VillageLanguage })
               </ol>
             </div>
           )}
-          <div className="village-local-grievance-list">
-            <h3>{copy.savedReportsTitle} ({localGrievances.length})</h3>
-            {localGrievances.length ? (
-              <ul>
-                {localGrievances.map((grievance) => (
-                  <li key={grievance.reference}>
-                    <div>
-                      <strong>{grievance.title}</strong>
-                      <span>{grievance.village}, {grievance.mandal} · {formatDate(grievance.submittedAt, language)}</span>
-                      <code>{grievance.reference}</code>
-                    </div>
-                    <button type="button" onClick={() => {
-                      setTrackingReference(grievance.reference);
-                      setTrackedGrievance(grievance);
-                      setTrackingError("");
-                    }}>
-                      {copy.trackComplaint}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : <p>{copy.noSavedReports}</p>}
-          </div>
         </article>
       </section>
 

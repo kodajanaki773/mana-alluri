@@ -55,11 +55,14 @@ export const Course = models.Course || model("Course", makeRecordSchema({
 export const Centre = models.Centre || model("Centre", makeRecordSchema({
   name: { type: String, required: true, trim: true },
   district: { type: String, trim: true },
+  village: { type: String, trim: true },
+  pinCode: { type: String, trim: true, match: /^\d{6}$/ },
   address: { type: String, required: true, trim: true },
   contact: String,
-  category: { type: String, enum: ["Secretariat", "CSC", "Bank", "Post Office", "Hospital", "School", "Agriculture", "Assistance", "Other"], trim: true },
+  category: { type: String, enum: ["Secretariat", "CSC", "Bank", "Post Office", "Hospital", "School", "Agriculture", "Assistance", "MeeSeva", "Other"], trim: true },
   hours: { type: String, trim: true },
   services: [String],
+  active: { type: Boolean, default: true },
   coordinates: new Schema({
     latitude: { type: Number, min: -90, max: 90, required: true },
     longitude: { type: Number, min: -180, max: 180, required: true },
@@ -84,17 +87,27 @@ export const Scheme = models.Scheme || model("Scheme", makeRecordSchema({
     type: String,
     required: true,
     enum: [
-      "Agriculture", "Health", "Housing", "Women and Child", "Financial Inclusion",
-      "Entrepreneurship", "Pension", "Education", "Employment", "Social Security",
-      "Rural Development",
+      "Agriculture", "Education", "Healthcare", "Tribal Welfare", "Women Welfare",
+      "Pension", "Housing", "Employment and Skill Development", "Health",
+      "Women and Child", "Financial Inclusion", "Entrepreneurship", "Employment",
+      "Social Security", "Rural Development",
     ],
   },
   scope: { type: String, enum: ["Central", "Andhra Pradesh"], default: "Central", required: true },
   description: { type: String, required: true, trim: true },
+  beneficiaries: {
+    type: [{ type: String, enum: ["Farmers", "Students", "Women", "Tribal Communities", "Senior Citizens", "Disabled Persons", "General Public"] }],
+    required: true,
+    validate: (items) => items.length > 0,
+  },
+  keywords: { type: [{ type: String, trim: true, maxlength: 60 }], default: [] },
   eligibility: { type: [String], required: true, validate: (items) => items.length > 0 },
   benefits: { type: [String], required: true, validate: (items) => items.length > 0 },
   documents: { type: [String], required: true, validate: (items) => items.length > 0 },
   applicationProcess: { type: [String], required: true, validate: (items) => items.length > 0 },
+  sourceName: { type: String, required: true, trim: true, maxlength: 160 },
+  officialLink: { type: String, required: true, trim: true, match: /^https:\/\/\S+$/i },
+  sourceLink: { type: String, required: true, trim: true, match: /^https:\/\/\S+$/i },
 }));
 
 export const Job = models.Job || model("Job", makeRecordSchema({
@@ -153,7 +166,9 @@ const grievanceSchema = new Schema({
   reference: { type: String, required: true, unique: true, trim: true, uppercase: true },
   category: { type: String, required: true, trim: true, maxlength: 60 },
   title: { type: String, required: true, trim: true, maxlength: 120 },
+  district: { type: String, trim: true, maxlength: 100 },
   mandal: { type: String, required: true, trim: true, maxlength: 100 },
+  gramPanchayat: { type: String, trim: true, maxlength: 120 },
   village: { type: String, required: true, trim: true, maxlength: 100 },
   description: { type: String, required: true, trim: true, maxlength: 2000 },
   reporterName: { type: String, trim: true, maxlength: 100, select: false },
@@ -195,13 +210,62 @@ coordinatesSchema.pre("validate", function requireCoordinateVerificationDate() {
 
 export const Village = models.Village || model("Village", makeRecordSchema({
   name: { type: String, required: true, trim: true, maxlength: 120 },
+  teluguName: { type: String, trim: true, maxlength: 120 },
   mandal: { type: String, required: true, trim: true, maxlength: 100 },
+  gramPanchayat: { type: String, trim: true, maxlength: 120 },
+  lgdCode: { type: String, trim: true, maxlength: 30 },
+  sourceCode: { type: String, trim: true, maxlength: 30 },
   district: { type: String, required: true, trim: true, maxlength: 100 },
   state: { type: String, required: true, trim: true, maxlength: 100 },
   pinCode: { type: String, trim: true, match: /^[1-9][0-9]{5}$/ },
   coordinates: coordinatesSchema,
   sourceName: { type: String, required: true, trim: true, maxlength: 160 },
 }));
+
+const mandalSchema = new Schema({
+  key: { type: String, required: true, trim: true, lowercase: true },
+  name: { type: String, required: true, trim: true, maxlength: 100 },
+  teluguName: { type: String, required: true, trim: true, maxlength: 100 },
+  district: { type: String, required: true, trim: true, maxlength: 100 },
+  state: { type: String, required: true, trim: true, maxlength: 100 },
+  order: { type: Number, required: true, min: 1, max: 11 },
+  sourceName: { type: String, required: true, trim: true, maxlength: 160 },
+}, { timestamps: true, strict: "throw" });
+
+mandalSchema.index({ district: 1, key: 1 }, { unique: true });
+mandalSchema.index({ district: 1, order: 1 });
+
+export const Mandal = models.Mandal || model("Mandal", mandalSchema);
+
+const gramPanchayatSchema = new Schema({
+  key: { type: String, required: true, trim: true, lowercase: true },
+  name: { type: String, required: true, trim: true, maxlength: 120 },
+  mandalKey: { type: String, required: true, trim: true, lowercase: true },
+  mandal: { type: String, required: true, trim: true, maxlength: 100 },
+  district: { type: String, required: true, trim: true, maxlength: 100 },
+  state: { type: String, required: true, trim: true, maxlength: 100 },
+  status: { type: String, enum: ["Unverified", "Verified", "Rejected", "Expired"], default: "Unverified", index: true },
+  sourceName: { type: String, required: true, trim: true, maxlength: 160 },
+  verifiedAt: Date,
+}, {
+  timestamps: true,
+  strict: "throw",
+  toJSON: {
+    virtuals: true,
+    versionKey: false,
+    transform: (_doc, value) => ({ ...value, id: value._id.toString(), _id: undefined }),
+  },
+});
+
+gramPanchayatSchema.pre("validate", function requireGramPanchayatVerificationDate() {
+  if (this.status === "Verified" && !this.verifiedAt) {
+    this.invalidate("verifiedAt", "Verified Gram Panchayats need a verification date.");
+  }
+});
+gramPanchayatSchema.index({ mandalKey: 1, key: 1 }, { unique: true });
+gramPanchayatSchema.index({ district: 1, mandalKey: 1, name: 1 });
+
+export const GramPanchayat = models.GramPanchayat || model("GramPanchayat", gramPanchayatSchema);
 
 export const VillageService = models.VillageService || model("VillageService", makeRecordSchema({
   villageId: { type: Schema.Types.ObjectId, ref: "Village", required: true, index: true },
@@ -233,6 +297,37 @@ export const VillageReport = models.VillageReport || model("VillageReport", make
   sourceName: { type: String, required: true, trim: true, maxlength: 160 },
 }));
 
+const newsImageVariantSchema = new Schema({
+  storageKey: { type: String, required: true, match: /^[a-f\d-]+\.webp$/i },
+  width: { type: Number, required: true, min: 1, max: 1600 },
+  height: { type: Number, required: true, min: 1, max: 1600 },
+  size: { type: Number, required: true, min: 1 },
+}, { _id: false, strict: "throw" });
+
+export const NewsImage = models.NewsImage || model("NewsImage", new Schema({
+  category: {
+    type: String,
+    required: true,
+    enum: ["district", "mandal", "village", "program", "health", "education", "farmer", "job", "skill", "cultural", "sports", "community", "awareness"],
+  },
+  altText: { type: String, required: true, trim: true, maxlength: 300 },
+  caption: { type: String, trim: true, maxlength: 300 },
+  variants: {
+    type: [newsImageVariantSchema],
+    required: true,
+    validate: (items) => items.length > 0 && items.length <= 3,
+  },
+  uploadedBy: { type: Schema.Types.ObjectId, ref: "AdminUser", required: true },
+}, {
+  timestamps: true,
+  strict: "throw",
+  toJSON: {
+    virtuals: true,
+    versionKey: false,
+    transform: (_doc, value) => ({ ...value, id: value._id.toString(), _id: undefined }),
+  },
+}));
+
 export const NewsEvent = models.NewsEvent || model("NewsEvent", makeRecordSchema({
   kind: { type: String, enum: ["News", "Announcement", "Notification"], required: true, default: "News" },
   title: { type: String, required: true, trim: true, maxlength: 180 },
@@ -249,8 +344,12 @@ export const NewsEvent = models.NewsEvent || model("NewsEvent", makeRecordSchema
   eventDate: Date,
   venue: { type: String, trim: true, maxlength: 200 },
   organizer: { type: String, trim: true, maxlength: 160 },
+  department: { type: String, trim: true, maxlength: 160 },
+  district: { type: String, trim: true, maxlength: 100, default: "Alluri Sitharama Raju" },
   mandal: { type: String, trim: true, maxlength: 100 },
   village: { type: String, trim: true, maxlength: 120 },
+  featuredImageId: { type: Schema.Types.ObjectId, ref: "NewsImage" },
+  imageIds: [{ type: Schema.Types.ObjectId, ref: "NewsImage" }],
   latest: { type: Boolean, default: false },
   sourceName: { type: String, required: true, trim: true, maxlength: 160 },
 }));
@@ -292,6 +391,7 @@ export const resourceModels = {
   courses: Course,
   centres: Centre,
   "government-programmes": Programme,
+  schemes: Scheme,
   jobs: Job,
   apprenticeships: Apprenticeship,
   villages: Village,
@@ -303,14 +403,14 @@ export const resourceModels = {
 
 export const searchableFields = {
   courses: ["name", "category", "centreName", "mandal"],
-  centres: ["name", "address", "mandal", "district", "category", "services"],
+  centres: ["name", "village", "mandal", "district", "services", "address", "pinCode", "category"],
   "government-programmes": ["name", "department", "description"],
   jobs: ["title", "employer", "location", "qualification", "category", "mandal"],
   apprenticeships: ["company", "trade", "location", "qualification", "mandal"],
-  villages: ["name", "mandal", "district", "state"],
+  villages: ["name", "teluguName", "mandal", "gramPanchayat", "lgdCode", "sourceCode", "district", "state"],
   "village-services": ["name", "details", "category", "mandal"],
   "village-projects": ["name", "category", "location", "mandal"],
   "village-reports": ["title", "description", "category", "mandal"],
-  "news-events": ["title", "description", "category", "notificationType", "mandal", "village", "venue", "organizer"],
+  "news-events": ["title", "description", "category", "notificationType", "mandal", "village", "venue", "organizer", "department", "district"],
   schemes: ["name", "description", "category", "department"],
 };

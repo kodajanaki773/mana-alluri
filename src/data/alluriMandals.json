@@ -1,0 +1,13 @@
+[
+  { "key": "ananthagiri", "name": "Ananthagiri", "teluguName": "అనంతగిరి", "order": 1 },
+  { "key": "araku-valley", "name": "Araku Valley", "teluguName": "అరకులోయ", "order": 2 },
+  { "key": "chinthapalli", "name": "Chinthapalli", "teluguName": "చింతపల్లి", "order": 3 },
+  { "key": "dumbriguda", "name": "Dumbriguda", "teluguName": "డుంబ్రిగూడ", "order": 4 },
+  { "key": "g-madugula", "name": "G. Madugula", "teluguName": "జి. మాడుగుల", "order": 5 },
+  { "key": "gudem-kotha-veedhi", "name": "Gudem Kotha Veedhi", "teluguName": "గూడెం కొత్తవీధి", "order": 6 },
+  { "key": "hukumpeta", "name": "Hukumpeta", "teluguName": "హుకుంపేట", "order": 7 },
+  { "key": "koyyuru", "name": "Koyyuru", "teluguName": "కొయ్యూరు", "order": 8 },
+  { "key": "munchingiputtu", "name": "Munchingiputtu", "teluguName": "ముంచంగిపుట్టు", "order": 9 },
+  { "key": "paderu", "name": "Paderu", "teluguName": "పాడేరు", "order": 10 },
+  { "key": "pedabayalu", "name": "Pedabayalu", "teluguName": "పెదబయలు", "order": 11 }
+]

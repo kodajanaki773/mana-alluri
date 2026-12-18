@@ -10,6 +10,7 @@ import {
   type JobRecord,
 } from "../services/skillsEmploymentService";
 import { getAlluriMandalOptions } from "../data/mandalOptions";
+import { usePortalDataRevision } from "../services/liveUpdates";
 
 type Language = "te" | "en" | "hi";
 type Section = "courses" | "programmes" | "jobs" | "apprenticeships";
@@ -317,6 +318,7 @@ function SkeletonGrid({ label }: { label: string }) {
 }
 
 export function JobDetailPage({ language }: { language: Language }) {
+  const dataRevision = usePortalDataRevision();
   const { id } = useParams();
   const [record, setRecord] = useState<JobRecord>();
   const [loading, setLoading] = useState(true);
@@ -334,7 +336,7 @@ export function JobDetailPage({ language }: { language: Language }) {
       if (active) setLoadError(true);
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id]);
+  }, [id, dataRevision]);
 
   if (loading) return <main className="skills-page" id="main-content"><SkeletonGrid label={t.loading} /></main>;
   if (loadError || !record) return (
@@ -366,6 +368,7 @@ export function JobDetailPage({ language }: { language: Language }) {
 }
 
 export function ApprenticeshipDetailPage({ language }: { language: Language }) {
+  const dataRevision = usePortalDataRevision();
   const { id } = useParams();
   const [record, setRecord] = useState<ApprenticeshipRecord>();
   const [loading, setLoading] = useState(true);
@@ -383,7 +386,7 @@ export function ApprenticeshipDetailPage({ language }: { language: Language }) {
       if (active) setLoadError(true);
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id]);
+  }, [id, dataRevision]);
 
   if (loading) return <main className="skills-page" id="main-content"><SkeletonGrid label={t.loading} /></main>;
   if (loadError || !record) return (
@@ -439,6 +442,7 @@ function LastUpdated({ language, refreshedAt }: { language: Language; refreshedA
 }
 
 export default function SkillsEmploymentPage({ language, initialSection = "courses" }: { language: Language; initialSection?: Section }) {
+  const dataRevision = usePortalDataRevision();
   const t = copy[language];
   const [section, setSection] = useState<Section>(initialSection);
   const [search, setSearch] = useState("");
@@ -482,7 +486,7 @@ export default function SkillsEmploymentPage({ language, initialSection = "cours
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(); }, [dataRevision]);
 
   useEffect(() => setPage(1), [search, category, freePaid, mode, centreId, mandal, section]);
 
@@ -698,6 +702,7 @@ export default function SkillsEmploymentPage({ language, initialSection = "cours
 }
 
 export function CourseDetailPage({ language }: { language: Language }) {
+  const dataRevision = usePortalDataRevision();
   const { id } = useParams();
   const [record, setRecord] = useState<CourseRecord>();
   const [loading, setLoading] = useState(true);
@@ -715,7 +720,7 @@ export function CourseDetailPage({ language }: { language: Language }) {
       if (active) setLoadError(true);
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id]);
+  }, [id, dataRevision]);
 
   if (loading) return <main className="skills-page" id="main-content"><SkeletonGrid label={t.loading} /></main>;
   if (loadError || !record) return (

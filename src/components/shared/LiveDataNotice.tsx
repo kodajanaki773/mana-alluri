@@ -3,35 +3,35 @@ import type { Language } from "../../i18n";
 const copy: Record<Language, { title: string; description: string; sourceLink: string }> = {
   te: {
     title: "ప్రత్యక్ష సమాచారం మూలం ఆధారంగా చూపబడుతుంది",
-    description: "API నడుస్తున్నప్పుడు వాతావరణ అభ్యర్థనలు Open-Meteoకు వెళ్తాయి. గ్రామ డైరెక్టరీలో అందించిన పేర్లు, కోడ్‌లు యథాతథంగా చూపబడతాయి; పూర్తి కోడ్ లేని చోట — కనిపిస్తుంది. గ్రామ డాష్‌బోర్డ్ గణాంకాలు నమూనా మాత్రమే.",
+    description: "API నడుస్తున్నప్పుడు వాతావరణ అభ్యర్థనలు Open-Meteoకు వెళ్తాయి. గ్రామ డైరెక్టరీ, డాష్‌బోర్డ్‌లో నిర్వాహకులు ధృవీకరించిన API రికార్డులు మాత్రమే కనిపిస్తాయి; రికార్డులు లేకపోతే ఖాళీ స్థితి చూపబడుతుంది.",
     sourceLink: "అధికారిక మూలాన్ని తెరవండి",
   },
   en: {
     title: "Live information depends on its data source",
-    description: "Weather requests use Open-Meteo when the API is running. Village directory names and codes are shown as supplied; entries without a complete code show a dash. Village dashboard figures are samples.",
+    description: "Weather requests use Open-Meteo when the API is running. The village directory and dashboard show only administrator-verified API records; when none are available, an empty state is shown.",
     sourceLink: "Open official source",
   },
   hi: {
     title: "लाइव जानकारी उसके डेटा स्रोत पर निर्भर करती है",
-    description: "API चलने पर मौसम अनुरोध Open-Meteo का उपयोग करते हैं। गाँव निर्देशिका के नाम और कोड उपलब्ध सूची के अनुसार दिखाए जाते हैं; पूरे कोड के बिना प्रविष्टियों में डैश है। गाँव डैशबोर्ड के आँकड़े नमूने हैं।",
+    description: "API चलने पर मौसम अनुरोध Open-Meteo का उपयोग करते हैं। गाँव निर्देशिका और डैशबोर्ड में केवल व्यवस्थापक द्वारा सत्यापित API रिकॉर्ड दिखते हैं; रिकॉर्ड न होने पर खाली स्थिति दिखाई जाती है।",
     sourceLink: "आधिकारिक स्रोत खोलें",
   },
 };
 
 const localVillageCopy: Record<Language, { title: string; description: string; sourceLink: string }> = {
   te: {
-    title: "స్థానిక గ్రామ డెమో · API అవసరం లేదు",
-    description: "ఈ పేజీ గ్రామ ఎంపికలు, శోధన, డాష్‌బోర్డ్, ఫిర్యాదులను ఈ బ్రౌజర్‌లోనే నిర్వహిస్తుంది. చూపే గ్రామాలు, కోడ్‌లు, మౌలిక సదుపాయ వివరాలు కల్పిత నమూనాలు; ఫిర్యాదులు ఈ పరికరంలో మాత్రమే ఉంటాయి.",
+    title: "గ్రామ పంచాయతీ, గ్రామ పేర్ల ధృవీకరణ స్థితి స్పష్టంగా చూపబడుతుంది",
+    description: "వినియోగదారు అందించిన పేర్లు ధృవీకరించలేదని గుర్తించబడతాయి. గ్రామ సేవలు, ధృవీకరించిన వివరాలు అడ్మిన్ ఆమోదం తర్వాతే చూపబడతాయి. ఫిర్యాదులు అప్లికేషన్ డేటాబేస్‌లో నిల్వ అవుతాయి; ప్రభుత్వ అధికారులకు స్వయంచాలకంగా పంపబడవు.",
     sourceLink: "",
   },
   en: {
-    title: "Local village demo · no API required",
-    description: "Village selection, search, dashboard, and reports run in this browser. Village names, codes, and infrastructure details are fictional demo data; reports stay on this device only.",
+    title: "Gram Panchayat and village names show their verification status",
+    description: "User-supplied names are labeled unverified. Village services and verified details appear only after administrator approval. Complaints stay in this application's database and are not automatically forwarded to government authorities.",
     sourceLink: "",
   },
   hi: {
-    title: "स्थानीय गाँव डेमो · API की आवश्यकता नहीं",
-    description: "गाँव चयन, खोज, डैशबोर्ड और शिकायतें इसी ब्राउज़र में चलती हैं। गाँव के नाम, कोड और बुनियादी ढाँचे के विवरण काल्पनिक डेमो डेटा हैं; शिकायतें केवल इस डिवाइस पर रहती हैं।",
+    title: "ग्राम पंचायत और गाँव के नामों की सत्यापन स्थिति स्पष्ट दिखाई जाती है",
+    description: "उपयोगकर्ता द्वारा दिए गए नाम असत्यापित के रूप में चिह्नित हैं। गाँव सेवाएँ और सत्यापित विवरण व्यवस्थापक की मंज़ूरी के बाद ही दिखते हैं। शिकायतें इसी एप्लिकेशन के डेटाबेस में रहती हैं और सरकारी अधिकारियों को अपने आप नहीं भेजी जातीं।",
     sourceLink: "",
   },
 };

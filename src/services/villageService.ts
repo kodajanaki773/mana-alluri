@@ -9,8 +9,13 @@ export interface VerifiedCoordinates {
 
 export interface VillageRecord {
   id: string;
+  status: "Verified" | "Unverified";
   name: string;
+  teluguName?: string;
   mandal: string;
+  gramPanchayat?: string;
+  lgdCode?: string;
+  sourceCode?: string;
   district: string;
   state: string;
   pinCode?: string;
@@ -67,6 +72,31 @@ export interface VillageDashboard {
   lastUpdated: string | null;
 }
 
+export interface MandalRecord {
+  id: string;
+  key: string;
+  name: string;
+  teluguName: string;
+  district: string;
+  state: string;
+  order: number;
+  sourceName: string;
+  lastUpdated: string;
+}
+
+export interface GramPanchayatRecord {
+  id: string;
+  key: string;
+  name: string;
+  mandalKey: string;
+  mandal: string;
+  district: string;
+  state: string;
+  status: "Verified" | "Unverified";
+  sourceName: string;
+  lastUpdated: string;
+}
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL?.trim() || "/api",
   timeout: 15000,
@@ -84,8 +114,12 @@ function isVillage(value: unknown): value is VillageRecord {
   if (!isRecord(value)) return false;
   const coordinates = value.coordinates;
   return typeof value.id === "string"
+    && (value.status === "Verified" || value.status === "Unverified")
     && typeof value.name === "string"
+    && (value.teluguName === undefined || typeof value.teluguName === "string")
     && typeof value.mandal === "string"
+    && (value.lgdCode === undefined || typeof value.lgdCode === "string")
+    && (value.sourceCode === undefined || typeof value.sourceCode === "string")
     && typeof value.district === "string"
     && typeof value.state === "string"
     && typeof value.sourceName === "string"
@@ -157,10 +191,129 @@ function assertArray<T>(data: unknown, isItem: (item: unknown) => item is T, lab
   return data;
 }
 
+function isMandal(value: unknown): value is MandalRecord {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.key === "string"
+    && typeof value.name === "string"
+    && typeof value.teluguName === "string"
+    && typeof value.district === "string"
+    && typeof value.state === "string"
+    && typeof value.order === "number"
+    && typeof value.sourceName === "string"
+    && typeof value.lastUpdated === "string";
+}
+
+function isGramPanchayat(value: unknown): value is GramPanchayatRecord {
+  return isRecord(value)
+    && typeof value.id === "string"
+    && typeof value.key === "string"
+    && typeof value.name === "string"
+    && typeof value.mandalKey === "string"
+    && typeof value.mandal === "string"
+    && typeof value.district === "string"
+    && typeof value.state === "string"
+    && (value.status === "Verified" || value.status === "Unverified")
+    && typeof value.sourceName === "string"
+    && typeof value.lastUpdated === "string";
+}
+
+async function loadVillagePages(
+  endpoint: string,
+  params: Record<string, string>,
+  signal?: AbortSignal,
+): Promise<VillageRecord[]> {
+  const records: VillageRecord[] = [];
+  let page = 1;
+  let pages = 1;
+  do {
+    const response = await api.get<{
+      data?: unknown;
+      pagination?: { pages?: number };
+    }>(endpoint, { params: { ...params, page, limit: 100 }, signal });
+    const pageCount = response.data.pagination?.pages;
+    if (typeof pageCount !== "number" || !Number.isInteger(pageCount) || pageCount < 0) {
+      throw new Error("The village service returned invalid pagination.");
+    }
+    records.push(...assertArray(response.data.data, isVillage, "village records"));
+    pages = pageCount;
+    page += 1;
+  } while (page <= pages);
+  return records;
+}
+
+async function loadGramPanchayatPages(search: string, signal?: AbortSignal): Promise<GramPanchayatRecord[]> {
+  const records: GramPanchayatRecord[] = [];
+  let page = 1;
+  let pages = 1;
+  do {
+    const response = await api.get<{
+      data?: unknown;
+      pagination?: { pages?: number };
+    }>("/mandals/search/gram-panchayats", {
+      params: { search, page, limit: 100 },
+      signal,
+    });
+    const pageCount = response.data.pagination?.pages;
+    if (typeof pageCount !== "number" || !Number.isInteger(pageCount) || pageCount < 0) {
+      throw new Error("The Gram Panchayat service returned invalid pagination.");
+    }
+    records.push(...assertArray(response.data.data, isGramPanchayat, "Gram Panchayat records"));
+    pages = pageCount;
+    page += 1;
+  } while (page <= pages);
+  return records;
+}
+
 export const villageService = {
+  async listMandals(search = "", signal?: AbortSignal): Promise<MandalRecord[]> {
+    const response = await api.get<{ data?: unknown }>("/mandals", {
+      params: search.trim() ? { search: search.trim() } : {},
+      signal,
+    });
+    return assertArray(response.data.data, isMandal, "mandal records");
+  },
+
   async listVillages(signal?: AbortSignal): Promise<VillageRecord[]> {
-    const response = await api.get<{ data?: unknown }>("/villages", { signal });
-    return assertArray(response.data.data, isVillage, "village records");
+    return loadVillagePages("/villages", {}, signal);
+  },
+
+  async searchVillages(search: string, signal?: AbortSignal, includeUnverified = false): Promise<VillageRecord[]> {
+    return loadVillagePages(
+      "/mandals/search/villages",
+      { search, ...(includeUnverified ? { includeUnverified: "true" } : {}) },
+      signal,
+    );
+  },
+
+  async listMandalVillages(
+    mandalKey: string,
+    signal?: AbortSignal,
+    includeUnverified = false,
+  ): Promise<VillageRecord[]> {
+    return loadVillagePages(
+      `/mandals/${encodeURIComponent(mandalKey)}/villages`,
+      includeUnverified ? { includeUnverified: "true" } : {},
+      signal,
+    );
+  },
+
+  async listMandalGramPanchayats(mandalKey: string, signal?: AbortSignal): Promise<GramPanchayatRecord[]> {
+    const response = await api.get<{ data?: unknown }>(
+      `/mandals/${encodeURIComponent(mandalKey)}/gram-panchayats`,
+      { signal },
+    );
+    return assertArray(response.data.data, isGramPanchayat, "Gram Panchayat records");
+  },
+
+  async searchGramPanchayats(search: string, signal?: AbortSignal): Promise<GramPanchayatRecord[]> {
+    return loadGramPanchayatPages(search, signal);
+  },
+
+  async getVillage(id: string, signal?: AbortSignal): Promise<VillageRecord> {
+    const response = await api.get<unknown>(`/villages/${encodeURIComponent(id)}`, { signal });
+    if (!isVillage(response.data)) throw new Error("The village service returned an invalid village record.");
+    return response.data;
   },
 
   async getDashboard(id: string, signal?: AbortSignal): Promise<VillageDashboard> {

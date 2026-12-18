@@ -6,7 +6,9 @@ export interface GrievanceSubmission {
   reporterName?: string;
   category: string;
   title: string;
+  district?: string;
   mandal: string;
+  gramPanchayat?: string;
   village: string;
   description: string;
   contact?: string;
@@ -24,7 +26,9 @@ export interface PublicGrievance {
   reference: string;
   category: string;
   title: string;
+  district?: string;
   mandal: string;
+  gramPanchayat?: string;
   village: string;
   description: string;
   status: GrievanceStatus;
@@ -40,6 +44,16 @@ export interface AdminGrievance extends Omit<PublicGrievance, "submittedAt"> {
   reporterName?: string;
   createdAt: string;
   attachments: { id: string; fileName: string; contentType: string; size: number }[];
+}
+
+export type AdminAccountRole = "admin" | "editor" | "reviewer";
+
+export interface AdminAccount {
+  id: string;
+  email: string;
+  role: AdminAccountRole;
+  active: boolean;
+  createdAt: string;
 }
 
 interface LoginResponse {
@@ -141,5 +155,26 @@ export const grievanceService = {
       { headers: { Authorization: `Bearer ${token}` }, responseType: "blob" },
     );
     return response.data as Blob;
+  },
+};
+
+export const adminAccountService = {
+  async list(token: string): Promise<AdminAccount[]> {
+    const response = await api.get<{ data: AdminAccount[] }>("/admin/accounts", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return response.data.data;
+  },
+  async create(token: string, input: { email: string; password: string; role: AdminAccountRole }): Promise<AdminAccount> {
+    const response = await api.post<AdminAccount>("/admin/accounts", input, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return response.data;
+  },
+  async update(token: string, id: string, input: { role: AdminAccountRole; active: boolean }): Promise<AdminAccount> {
+    const response = await api.patch<AdminAccount>(`/admin/accounts/${encodeURIComponent(id)}`, input, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return response.data;
   },
 };

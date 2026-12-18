@@ -648,7 +648,7 @@ export default function CareerToolsPage({ language }: { language: Language }) {
               <p className="practice-progress" aria-live="polite">
                 {t.question} {questionIndex + 1} {t.of} {questions.length}
               </p>
-              <h3 lang={language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en"}>{question.prompt[language]}</h3>
+              <h3 lang={question.englishOnly ? "en" : language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en"}>{question.prompt[language]}</h3>
               <fieldset className="practice-options" disabled={checked}>
                 <legend>{t.answerChoice}</legend>
                 {question.options[language].map((option, index) => (
@@ -660,7 +660,7 @@ export default function CareerToolsPage({ language }: { language: Language }) {
                       checked={selectedAnswer === index}
                       onChange={() => setSelectedAnswer(index)}
                     />
-                    <span lang={practiceCategory === "english" ? "en" : language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en"}>{option}</span>
+                    <span lang={question.englishOnly || practiceCategory === "english" ? "en" : language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en"}>{option}</span>
                   </label>
                 ))}
               </fieldset>
@@ -691,7 +691,7 @@ export default function CareerToolsPage({ language }: { language: Language }) {
               </div>
               <div className="mock-prompt">
                 <p>{t.question} {mockPromptIndex + 1} {t.of} {t.mockPrompts.length}</p>
-                <h3 lang={language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en"}>{t.mockPrompts[mockPromptIndex]}</h3>
+                <h3 lang={mockPromptIndex < 3 ? language === "te" ? "te-IN" : language === "hi" ? "hi-IN" : "en" : "en"}>{t.mockPrompts[mockPromptIndex]}</h3>
                 {language !== "en" && <span className="practice-review-badge">{t.reviewLabel}</span>}
               </div>
               <label className="mock-answer-label">

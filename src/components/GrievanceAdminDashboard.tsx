@@ -7,7 +7,9 @@ import {
   type AdminGrievance,
   type GrievanceStatus,
 } from "../services/grievanceService";
+import { usePortalDataRevision } from "../services/liveUpdates";
 import VillageRecordsAdmin from "./VillageRecordsAdmin";
+import AdminAccountsPanel from "./AdminAccountsPanel";
 
 type AdminRole = "admin" | "editor" | "reviewer";
 
@@ -20,10 +22,12 @@ function formatDate(value: string, language: VillageLanguage): string {
 }
 
 export default function GrievanceAdminDashboard({ language }: { language: VillageLanguage }) {
+  const dataRevision = usePortalDataRevision();
   const copy = adminGrievancesCopy[language];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState("");
+  const [restoringSession, setRestoringSession] = useState(true);
   const [adminEmail, setAdminEmail] = useState("");
   const [userRole, setUserRole] = useState<AdminRole | "">("");
   const [loginLoading, setLoginLoading] = useState(false);
@@ -44,6 +48,37 @@ export default function GrievanceAdminDashboard({ language }: { language: Villag
   const [draftOfficers, setDraftOfficers] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    let active = true;
+    const savedToken = window.sessionStorage.getItem("mana-alluri-admin-token");
+    if (!savedToken) {
+      setRestoringSession(false);
+      return () => { active = false; };
+    }
+
+    grievanceService.getCurrentUser(savedToken)
+      .then((user) => {
+        if (!active) return;
+        if (!["admin", "editor", "reviewer"].includes(user.role)) {
+          window.sessionStorage.removeItem("mana-alluri-admin-token");
+          setLoginError(copy.accessDenied);
+          return;
+        }
+        setToken(savedToken);
+        setAdminEmail(user.email);
+        setUserRole(user.role);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        window.sessionStorage.removeItem("mana-alluri-admin-token");
+        setLoginError(getGrievanceError(error, copy.loginError));
+      })
+      .finally(() => {
+        if (active) setRestoringSession(false);
+      });
+    return () => { active = false; };
+  }, [copy.accessDenied, copy.loginError]);
+
+  useEffect(() => {
     if (!token || userRole === "editor") return;
     let active = true;
     setLoading(true);
@@ -62,7 +97,7 @@ export default function GrievanceAdminDashboard({ language }: { language: Villag
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [token, userRole, statusFilter, search, page, copy.loadError]);
+  }, [token, userRole, statusFilter, search, page, dataRevision, copy.loadError]);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -79,6 +114,7 @@ export default function GrievanceAdminDashboard({ language }: { language: Villag
       setAdminEmail(user.email);
       setUserRole(user.role);
       setToken(response.token);
+      window.sessionStorage.setItem("mana-alluri-admin-token", response.token);
       setPassword("");
     } catch (error) {
       setLoginError(getGrievanceError(error, copy.loginError));
@@ -137,6 +173,7 @@ export default function GrievanceAdminDashboard({ language }: { language: Villag
     setToken("");
     setAdminEmail("");
     setUserRole("");
+    window.sessionStorage.removeItem("mana-alluri-admin-token");
     setRecords([]);
     setLoadError("");
     setUpdateError("");
@@ -153,7 +190,9 @@ export default function GrievanceAdminDashboard({ language }: { language: Villag
 
       <div className="grievance-admin-disclosure" role="note">{copy.localOnly}</div>
 
-      {!token ? (
+      {restoringSession ? (
+        <p className="grievance-admin-message" role="status">{copy.loading}</p>
+      ) : !token ? (
         <section className="grievance-admin-login" aria-labelledby="admin-login-heading">
           <h2 id="admin-login-heading">{copy.loginHeading}</h2>
           <form onSubmit={(event) => void handleLogin(event)}>
@@ -323,6 +362,7 @@ export default function GrievanceAdminDashboard({ language }: { language: Villag
             </>
           )}
           {userRole && <VillageRecordsAdmin token={token} role={userRole} />}
+          {userRole === "admin" && <AdminAccountsPanel token={token} />}
         </section>
       )}
     </main>
